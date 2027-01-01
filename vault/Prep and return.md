@@ -7,7 +7,8 @@ Keep three familiar meals and your normal hydration. There is no calorie target 
 - Breakfast: overnight oats, plain yogurt or soy yogurt, and fruit.
 - Lunch: a ready-cooked grain bowl with chickpeas, vegetables, olive oil and lemon.
 - Dinner: ready-made vegetable soup, bread and hummus. Eat enough to feel satisfied.
-- Before bed: set out the day 1 breakfast jar, check the shopping list and choose tomorrow’s start time. Cook the first soup on day 1.
+- In the evening: fill all five breakfast jars with oats and walnuts, and freeze the raspberries for days 3 and 5.
+- Before bed: check the shopping list and choose tomorrow’s start time. You cook all three soups on day 1.
 
 ## Day 6 · Add food back
 

@@ -219,5 +219,5 @@ nav svg{display:none}
  main{padding-bottom:112px}
  .onToday main{padding-bottom:132px}
 }
-.about{color:var(--muted);font-size:.88em;white-space:nowrap}
+.about{color:var(--muted);font-size:max(12.5px,.88em);white-space:nowrap}
 .itemName .about{display:block;margin-top:2px;text-decoration:none}
