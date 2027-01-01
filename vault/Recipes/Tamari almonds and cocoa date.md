@@ -9,5 +9,5 @@
 
 ## Method
 
-1. During batch prep, toast the almonds in a dry pan for 2–3 minutes. Remove from the heat and stir in the tamari. Spread out on a plate to cool.
+1. On each cooking day, toast the almonds in a dry pan for 2–3 minutes. Remove from the heat and stir in the tamari. Spread out on a plate to cool.
 2. Split the pitted date and dust the cut sides with cocoa. Keep the cooled nuts dry and portion the date separately. Serve together.
