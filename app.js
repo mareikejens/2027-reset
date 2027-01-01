@@ -163,7 +163,7 @@ function circle(before,total,core,dark){
  const ring='today/ring'+(dark?'-light':'')+'.webp',start=at(before/25),now=at(total/25);
  const paint=total>=25?'<img src="'+ring+'" alt="">':
   (total>before?'<div class="arc" style="'+mask(now,before?start+3:360)+'"><div class="apricot"></div></div>':'')+(before?'<img class="arc" src="'+ring+'" alt="" style="'+mask(start,360)+'">':'');
- return '<button class="circle" data-action="'+(core.action||'week')+'" aria-label="'+attr([core.top,core.big,core.sub].join(' ')+'. Show the week')+'"><span class="brush"><img class="shadow" src="today/shadow.webp" alt=""><img class="trace" src="'+ring+'" alt="">'+paint+'<img class="leaf" src="today/leaf.webp" alt=""></span><span class="core'+(core.word?' word':'')+'"><span>'+core.top+'</span><strong>'+core.big+'</strong><small'+(core.live?' class="clock"':'')+'>'+core.sub+'</small></span></button>';
+ return (core.action?'':moments.marks())+'<button class="circle" data-action="'+(core.action||'week')+'" aria-label="'+attr([core.top,core.big,core.sub].join(' ')+'. Show the week')+'"><span class="brush"><img class="shadow" src="today/shadow.webp" alt=""><img class="trace" src="'+ring+'" alt="">'+paint+'<img class="leaf" src="today/leaf.webp" alt=""></span><span class="core'+(core.word?' word':'')+'"><span>'+core.top+'</span><strong>'+core.big+'</strong><small'+(core.live?' class="clock"':'')+'>'+core.sub+'</small></span></button>';
 }
 const clockLine=c=>c.status==='Starts in'?'Starts in '+clockText(c.left):clockText(c.left)+' to go';
 function say(title){return '<div class="say"><h1>'+title+'</h1></div>'}
