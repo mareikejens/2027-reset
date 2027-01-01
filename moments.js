@@ -36,7 +36,7 @@ const moments=(()=>{
  // Breathing. Hold the circle to start, let go to stop. A short tap still opens the week.
  // Painted circles fill the ring from the inside on the in-breath and empty from the outside on the out-breath.
  new Image().src='today/breath.webp'; // fetched early, so the first breath has its paint
- const holdMs=350,settleMs=700,inMs=4000,outMs=6000;
+ const holdMs=350,settleMs=700,inMs=4000,outMs=7000;
  let held=null,timer=0,breathing=false,ignoreClick=false;
  function step(circle,word,scale,ms,next){
   circle.style.setProperty('--breath',scale);circle.style.setProperty('--pace',ms+'ms');

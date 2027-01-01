@@ -11,23 +11,24 @@
 .today .circle{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .today .circle:active{transform:none}
 .today .circle img{pointer-events:none}
-.today .brush{transform-origin:43.4% 50%;transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out!important}
+.today .brush{transform-origin:45.8% 49.8%;transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out!important}
 .today .core,.today>:not(.circle),.onToday nav a{transition:opacity .6s}
 .breathing .today .core{opacity:0}
 .breathing .today>:not(.circle){opacity:0}
 .breathing nav a{opacity:.12}
 .breathing .today .trace{opacity:.35}
 .breathWord{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;font:400 1.9rem/1 var(--serif);letter-spacing:-.02em;color:var(--head);animation:mark .5s both}
-/* Painted circles behind the ring. Each is bigger than the one before and grows out from behind it. The biggest reaches under the
-   ring all the way round. --i is the order from the inside, --d the size. Box and middle are those of .brush. */
-.bloom{position:absolute;left:calc(50% - 160*var(--s));top:0;width:calc(369*var(--s));aspect-ratio:913/836;transform-origin:43.4% 50%;transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out,opacity .3s}
-.bloom i{position:absolute;left:43.4%;top:50%;z-index:calc(5 - var(--i));width:calc(var(--d)*var(--s));height:calc(var(--d)*var(--s));margin:calc(var(--d)*var(--s)/-2);background:var(--c);-webkit-mask:url(today/breath.webp) center/100% 100% no-repeat;mask:url(today/breath.webp) center/100% 100% no-repeat;opacity:0;transform:rotate(calc(var(--i)*67deg - 40deg)) scale(.25);transition:transform 2.5s ease-in-out calc((4 - var(--i))*.85s),opacity .9s ease-in calc((4 - var(--i))*.85s + 1.6s)}
+/* Painted circles behind the ring. Each is bigger than the one before and grows out from behind it. --i is the order from the
+   inside, --d the size. The space inside the ring is not in the middle of the ring: the largest circle that fits it is 208 wide, around
+   45.8% 49.8%. So the first four share that middle and the fourth just touches the ring. The fifth follows the ring's own curve and fills the rest. */
+.bloom{position:absolute;left:calc(50% - 160*var(--s));top:0;width:calc(369*var(--s));aspect-ratio:913/836;transform-origin:45.8% 49.8%;transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out,opacity .3s}
+.bloom i{position:absolute;left:45.8%;top:49.8%;z-index:calc(5 - var(--i));width:calc(var(--d)*var(--s));height:calc(var(--d)*var(--s));margin:calc(var(--d)*var(--s)/-2);background:var(--c);-webkit-mask:url(today/breath.webp) center/100% 100% no-repeat;mask:url(today/breath.webp) center/100% 100% no-repeat;opacity:0;transform:rotate(calc(var(--i)*67deg - 40deg)) scale(.25);transition:transform 3s ease-in-out calc((4 - var(--i))*.95s),opacity .8s ease-in calc((4 - var(--i))*.95s + 2.2s)}
 .bloom.full i{opacity:1;transform:rotate(calc(var(--i)*67deg));transition:transform 2s ease-out calc(var(--i)*.48s),opacity .5s ease-out calc(var(--i)*.48s)}
 .bloom i:nth-child(1){--i:0;--d:46;--c:#f2a660}
-.bloom i:nth-child(2){--i:1;--d:112;--c:#e3906a}
-.bloom i:nth-child(3){--i:2;--d:178;--c:#cb6f6c}
-.bloom i:nth-child(4){--i:3;--d:244;--c:#a94f67}
-.bloom i:nth-child(5){--i:4;--d:313;--c:#883a5b}
+.bloom i:nth-child(2){--i:1;--d:100;--c:#e3906a}
+.bloom i:nth-child(3){--i:2;--d:154;--c:#cb6f6c}
+.bloom i:nth-child(4){--i:3;--d:212;--c:#a94f67}
+.bloom i:nth-child(5){--i:4;--d:313;left:43.4%;top:50%;--c:#883a5b}
 .evening .bloom i:nth-child(2){--c:#e58d62}
 .evening .bloom i:nth-child(3){--c:#cf7067}
 .evening .bloom i:nth-child(4){--c:#ab5068}
