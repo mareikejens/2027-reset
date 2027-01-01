@@ -5,14 +5,14 @@ A plant-based menu for one person, with alternating berry and walnut oats, three
 | Day | Breakfast | Lunch | Snack | Dinner | Golden milk | Black coffee |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Raspberry walnut oats | Glow carrot and ginger soup | Tamari almond and date plate | Tomato and red pepper soup | Almond golden milk | Morning black coffee |
-| 2 | Blueberry walnut oats | Tomato and red pepper soup | Tamari almonds and cocoa date | Glow carrot and ginger soup | Almond golden milk | Morning black coffee |
-| 3 | Raspberry walnut oats | Glow carrot and ginger soup | Tamari almond and date plate | Tomato and red pepper soup | Almond golden milk | Morning black coffee |
-| 4 | Blueberry walnut oats | Lemony zucchini, pea and tofu soup | Tamari almonds and cocoa date | Tomato and red pepper soup | Almond golden milk | Morning black coffee |
-| 5 | Raspberry walnut oats | Tomato and red pepper soup | Tamari almond and date plate | Lemony zucchini, pea and tofu soup | Almond golden milk | Morning black coffee |
+| 2 | Blueberry walnut oats | Lemony zucchini, pea and tofu soup | Tamari almonds and cocoa date | Glow carrot and ginger soup | Almond golden milk | Morning black coffee |
+| 3 | Raspberry walnut oats | Tomato and red pepper soup | Tamari almond and date plate | Lemony zucchini, pea and tofu soup | Almond golden milk | Morning black coffee |
+| 4 | Blueberry walnut oats | Glow carrot and ginger soup | Tamari almonds and cocoa date | Lemony zucchini, pea and tofu soup | Almond golden milk | Morning black coffee |
+| 5 | Raspberry walnut oats | Tomato and red pepper soup | Tamari almond and date plate | Glow carrot and ginger soup | Almond golden milk | Morning black coffee |
 
 ## Reading the estimates
 
-The personal planning ceiling is 750 kcal on each day. Estimates include every listed meal, the golden milk and the optional coffee. A lower intake earns no extra credit. Weights are edible portions; weigh the oats dry, fruit after removing stems, and coffee after brewing. Brands, produce and kitchen measures vary. Cook carrot–ginger and tomato–pepper soups on day 1, then tomato–pepper and lemony zucchini soups on day 4. See [[Batch prep]] for scaled quantities, portions and storage. The tracker sums displayed, rounded per-serving estimates.
+The personal planning ceiling is 750 kcal on each day. Estimates include every listed meal, the golden milk and the optional coffee. A lower intake earns no extra credit. Weights are edible portions; weigh the oats dry, fruit after removing stems, and coffee after brewing. Brands, produce and kitchen measures vary. Cook all three soups on both prep days: two portions of each on day 1, then two carrot–ginger, one tomato–pepper and one lemony zucchini on day 4. See [[Batch prep]] for scaled quantities, portions and storage. The tracker sums displayed, rounded per-serving estimates.
 
 ## How this relates to fasting-mimicking research
 
