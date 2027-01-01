@@ -1,7 +1,7 @@
 .today .afterRow{min-height:72px;margin-bottom:12px}
 .today .afterRow img{width:68px;height:68px;margin:0 8px;object-fit:contain}
 /* Today fits on one screen. The circle gives this entry the room it needs. */
-@media(max-width:760px){.today:has([data-after=open]){--s:min(1px,100vw/390,max(170px,100svh - var(--bar) - 478px)/338)}}
+@media(max-width:760px){.today:has([data-after=open]){--s:min(1px,100vw/390,max(170px,100svh - var(--bar) - 412px)/338)}}
 .today .afterNew{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;margin:0 0 14px;padding:10px 18px;border:0;border-radius:24px;background:radial-gradient(120% 160% at 15% 20%,#692446,#2a0b1c);color:#fbe9df;text-align:left}
 .afterNew img{width:60px;height:60px;object-fit:contain;animation:afterGlow 4s ease-in-out infinite}
 .afterNew span{flex:1}

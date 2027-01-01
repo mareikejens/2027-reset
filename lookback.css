@@ -1,0 +1,82 @@
+/* The look-back after the fast. Everything starts with lb or sits inside .lookback. */
+nav a[hidden]{display:none}
+/* The plum ground runs on behind the status bar. The page itself stays cream. */
+body.onLookback{background:#3a1127}
+.onLookback main{max-width:430px;min-height:100vh;min-height:100dvh;padding:0 0 110px;background:#fdf5ec;overflow-x:clip}
+@media(max-width:760px){.onLookback .bar{min-height:0}.onLookback header{background:none}}
+@media(display-mode:standalone) and (max-width:760px){.onLookback main{padding-bottom:132px}}
+.lookback{font-size:15px;line-height:1.45}
+.lookback h1,.lookback h2{letter-spacing:-.03em;line-height:1.1;color:#4d1734}
+.lookback h2{font-size:25px}
+.lookback button{min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-weight:inherit;text-align:left}
+.lbHero{padding:20px 0 16px;border-radius:0 0 30px 30px;background:#3a1127;color:#fbe9df}
+.lbHero p{margin:0 22px;color:#dcbfcb}
+.lookback .lbHero h1{margin:6px 22px 8px;font-size:37px;color:#fbe9df}
+.lbHero .lbSay{font-size:16px;color:#fbe9df}
+.lbHero svg{display:block;width:100%;margin-top:4px}
+.lbHero .lbKey{margin-top:6px;font-size:13px}
+.lbHero.lbShort{padding-bottom:22px}
+.lbLine{fill:none;stroke:#f2a660;stroke-width:3;stroke-linecap:round}
+.lbGap{fill:none;stroke:#f2a660;stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round}
+.lbPoint{fill:#fbe9df;stroke:#3a1127;stroke-width:3}
+.lbHero text{font-size:13px;fill:#dcbfcb}
+.lbHero .lbBig{font:400 21px var(--serif);fill:#fbe9df}
+.lbTwo{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 22px 0}
+.lookback .lbTwo button{display:flex;flex-direction:column}
+.lbTwo small,.lbQuote small{font-size:13px;color:#756b70}
+/* A long note is cut here. The day shows all of it. */
+.lbTwo q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;margin-top:5px;font:400 18px/1.3 var(--serif);color:#692446;overflow-wrap:anywhere}
+.lookback section{padding:34px 22px 0}
+.lbSub{margin:5px 0 12px;font-size:14px;color:#756b70}
+.lbNote{margin:12px 0 0;font-size:13px;color:#756b70}
+.lbChange{display:grid;grid-template-columns:106px 1fr 62px;align-items:center;gap:12px;min-height:46px}
+.lbChange b{font-weight:600}
+.lbChange em{font:400 17px var(--serif);text-align:right;white-space:nowrap;color:#756b70}
+.lbChange strong{font-size:22px;font-weight:500;color:#692446}
+.lbRail{position:relative;height:4px;margin:0 8px;border-radius:2px;background:#eddfe0}
+.lbRail i{position:absolute;height:4px;background:#f2a660}
+.lbRail span{position:absolute;width:16px;height:16px;margin:-6px 0 0 -8px;border-radius:50%}
+.lbFrom{border:2.5px solid #a77189;background:#fdf5ec}
+.lbTo{background:#692446}
+.lbGrid{display:grid;grid-template-columns:58px repeat(var(--n),1fr);gap:3px}
+.lbLabels,.lookback .lbDay{display:grid;grid-template-rows:24px repeat(var(--rows),42px);gap:3px;min-width:0;text-align:center}
+.lbLabels{text-align:left;font-size:13.5px;font-weight:600;line-height:1.15}
+.lbLabels span{align-self:center}
+.lbDay>span{font-size:13px;color:#756b70}
+.lbDay i{display:grid;place-items:center;border-radius:9px;font-style:normal;font-weight:600}
+.lbDay .lbNone{border:1.5px dashed #d9c3ca}
+.lbDay .lbPlain{font-weight:500;color:#756b70}
+.lbMeasured .lbGrid{grid-template-columns:66px repeat(var(--n),1fr)}
+.lbMeasured .lbPlain{font-size:14px;color:#34252f}
+.lbMeasured+.lbNote{margin-bottom:4px}
+.lbBar{margin-top:12px}
+.lbBar small{font-size:13px;color:#756b70}
+.lbBar div{display:flex;align-items:center;gap:10px;margin-top:4px}
+.lbBar i{height:22px;border-radius:0 6px 6px 0;background:#692446}
+.lbBar+.lbBar i{background:#b98fa3}
+.lbBar b{font:400 20px var(--serif);color:#4d1734}
+.lookback details{margin:0}
+.lookback summary{display:flex;align-items:center;gap:10px;min-height:44px;font:400 25px/1.1 var(--serif);letter-spacing:-.03em;color:#4d1734;list-style:none}
+.lookback summary::-webkit-details-marker{display:none}
+.lookback summary small{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;color:#756b70}
+.lookback summary::after{content:"";width:9px;height:9px;margin-left:auto;border:solid #692446;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lbQuote{padding:9px 0}
+.lbQuote p,.lbEvent p{white-space:pre-line;overflow-wrap:anywhere;font:400 18px/1.35 var(--serif)}
+.lbQuote p{margin-top:2px}
+.lbFile,.lookback .lbMain{position:relative;display:grid;place-items:center;width:100%;height:52px;border-radius:28px;font-weight:600;text-align:center;cursor:pointer}
+.lbFile{margin-top:12px;border:1.5px solid #b98fa3;color:#692446}
+.lbFile:focus-within{outline:3px solid #c78b49;outline-offset:3px}
+.lbFile input{position:absolute;width:1px;height:1px;opacity:0}
+.lookback .lbMain{background:#692446;color:#fff}
+.lookback #lbWatch+section{padding-top:12px}
+.lbTimeline{padding:18px 22px 0}
+.lbEvent{display:grid;grid-template-columns:46px 12px 1fr;align-items:start;gap:12px;padding:7px 0}
+.lbEvent time{line-height:22px;font-variant-numeric:tabular-nums;color:#756b70}
+.lbEvent i{width:6px;height:6px;margin:8px auto 0;border-radius:50%;background:#b98fa3}
+.lbFelt{padding:11px 0}
+.lbFelt time{line-height:28px}
+.lbFelt i{width:12px;height:12px;background:#f2a660}
+.lbChip{display:inline-block;margin:0 6px 4px 0;padding:3px 11px;border-radius:14px;background:#f6e4e2}
+.lbEvent p{margin-top:5px;font-size:19px;line-height:1.3;color:#692446}
+.lbSteps{display:flex;justify-content:space-between;padding:16px 22px}
+.lookback .lbSteps button{min-height:44px;font-weight:600;color:#692446}

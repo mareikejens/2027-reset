@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',()=>{
 load();
 
 // --- Shared with app.js ---
-window.journal={screen,openNow,markdown,restore,lastCopy,hasEntries:()=>hasEntries(days),hasEntriesIn(md){try{return hasEntries(clean(parse(md)))}catch{return false}}};
+window.journal={screen,openNow,days:()=>structuredClone(days),markdown,restore,lastCopy,hasEntries:()=>hasEntries(days),hasEntriesIn(md){try{return hasEntries(clean(parse(md)))}catch{return false}}};
 // Today shows and saves the evening ratings through these. day: 0 is prep day, 6 the day after. All run from 1 to 10 and mood is the evening one.
 // clear and energy are the same ratings in five steps, for code written before the scales went to 10.
 const feels={mood:['overall',1],clear10:['clarity',1],energy10:['energyLevel',1],clear:['clarity',2],energy:['energyLevel',2]};
