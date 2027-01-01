@@ -14,7 +14,45 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const attr=esc, round=Math.round, grams=n=>Number(n.toFixed(2));
 function almondCount(g){return Math.round(g*23/28.35)}
 function quantity(name,g){return name==='Almonds'?'≈ '+almondCount(g)+' whole almonds':grams(g)+' g'}
-function displayIngredient(x){return x.name==='Almonds'?quantity(x.name,x.g):quantity(x.name,x.g)+' '+esc(x.name)}
+// Everyday amounts shown next to the grams: [grams in one, word for one, word for several]. Typical sizes and level spoons, so always approximate.
+// Calories are still worked out from the grams. A fourth value of true switches to decilitres when the spoons get too many.
+const everyday={
+ 'Almonds':[28.35/23,'whole','whole'],'Walnuts':[2,'half','halves'],'Medjool dates':[24,'date','dates'],
+ 'Carrots':[65,'medium','medium'],'Potatoes':[60,'egg-sized','egg-sized'],'Yellow onion':[80,'small','small'],
+ 'Red pepper':[120,'medium','medium'],'Zucchini':[200,'medium','medium'],'Fresh ginger':[2,'tsp grated','tsp grated'],
+ 'Raspberries':[60,'large handful','large handfuls'],'Blueberries':[50,'handful','handfuls'],'Lemon juice':[15,'tbsp','tbsp'],
+ 'Chopped tomatoes':[100,'dl','dl'],'Peas':[9,'tbsp','tbsp',true],'Silken tofu':[15,'tbsp','tbsp'],'Rolled oats':[5,'tbsp','tbsp',true],'Pumpkin seeds':[8,'tbsp','tbsp'],
+ 'Unsweetened almond milk':[1,'ml','ml'],'Brewed black coffee':[150,'small cup','small cups'],
+ 'Olive oil':[4.5,'tsp','tsp'],'Tamari':[6,'tsp','tsp'],'Smoked paprika':[2.3,'tsp','tsp'],'Dried dill':[1,'tsp','tsp'],'Ground turmeric':[3,'tsp','tsp'],'Ground cinnamon':[2.6,'tsp','tsp'],'Unsweetened cocoa':[1.8,'tsp','tsp'],'Vegetable broth powder (Gemüsebrühe)':[4,'tsp','tsp']
+};
+// What to put in the basket for the whole week: [edible grams in one, word for one, word for several]. Pack sizes differ by shop.
+const packs={
+ 'Silken tofu':[400,'pack of 400 g','packs of 400 g'],'Unsweetened almond milk':[1000,'carton of 1 litre','cartons of 1 litre'],'Chopped tomatoes':[400,'tin of 400 g','tins of 400 g'],
+ 'Raspberries':[125,'punnet of 125 g','punnets of 125 g'],'Blueberries':[125,'punnet of 125 g','punnets of 125 g'],'Lemon juice':[48,'lemon','lemons'],'Fresh ginger':[25,'thumb-sized piece','thumb-sized pieces'],
+ 'Peas':[200,'small pack','small packs'],'Rolled oats':[500,'pack of 500 g','packs of 500 g'],'Almonds':[100,'small bag','small bags'],'Walnuts':[100,'small bag','small bags'],'Pumpkin seeds':[100,'small bag','small bags'],
+ 'Olive oil':[200,'small bottle','small bottles'],'Tamari':[100,'small bottle','small bottles'],'Unsweetened cocoa':[100,'small pack','small packs'],'Vegetable broth powder (Gemüsebrühe)':[80,'small jar','small jars'],
+ 'Smoked paprika':[20,'jar','jars'],'Dried dill':[8,'jar','jars'],'Ground turmeric':[20,'jar','jars'],'Ground cinnamon':[20,'jar','jars']
+};
+const fractions=[[0,''],[1/4,'¼'],[1/3,'⅓'],[1/2,'½'],[2/3,'⅔'],[3/4,'¾'],[1,'']];
+function friendly(n){
+ if(n>=8)return String(Math.round(n));
+ const whole=Math.floor(n),near=fractions.reduce((a,b)=>Math.abs(b[0]-n+whole)<Math.abs(a[0]-n+whole)?b:a),count=whole+(near[0]===1?1:0);
+ return count||near[1]?(count||'')+near[1]:'¼';
+}
+function everydayAmount(name,g){
+ if(!own(everyday,name))return '';
+ let [unit,one,many,dl]=everyday[name];
+ if(dl&&g/unit>8){unit*=20/3;one=many='dl'}
+ const n=name==='Almonds'?almondCount(g):g/unit,text=friendly(n);
+ return text+' '+(/^([¼⅓½⅔¾]|1)$/.test(text)?one:many);
+}
+// Loose vegetables and dates are bought by the piece, rounded up.
+function toBuy(name,g){
+ const [size,one,many]=own(packs,name)?packs[name]:own(everyday,name)?everyday[name]:[];
+ if(!size)return '';
+ const n=Math.max(1,Math.ceil(g/size-.05));return n+' '+(n===1?one:many);
+}
+function displayIngredient(x){const about=everydayAmount(x.name,x.g);return grams(x.g)+' g '+esc(x.name)+(about?' <small class="about">≈ '+about+'</small>':'')}
 function rows(md){return md.split(/\r?\n/).filter(l=>/^\|.*\|\s*$/.test(l)).map(l=>l.trim().slice(1,-1).split('|').map(s=>s.trim())).slice(2)}
 function section(s,title){return (s.split('## '+title+'\n')[1]||'').split(/\n## /)[0].trim()}
 function parseVault(f){
@@ -61,7 +99,7 @@ function foodMd(d,log){
  return '# Day '+d+' · Food log\n\n[[Plan]] · [[Seven-Day-Fasting-Journal#Day '+d+']]\n\nPlanned: '+round(planned(d))+' kcal\nLogged: '+round(total)+' kcal\n\n| Meal | Recipe | Servings eaten | Logged kcal |\n| --- | --- | --- | --- |\n'+lines.join('\n')+'\n\n## Other food and drinks\n\n'+log.extra.map(x=>'- '+x.kcal+' kcal — '+x.label).join('\n')+'\n';
 }
 function food(d){const raw=files[dayPath(d,'Food')]||'';const rr=rows(raw);return {portions:slots.map((_,i)=>Math.max(0,Number(rr[i]?.[2])||0)),extra:raw.split('\n').map(l=>l.match(/^- ([\d.]+) kcal — (.+)$/)).filter(Boolean).map(m=>({kcal:Number(m[1]),label:m[2]}))}}
-function allShopping(d=0){const totals=new Map();for(const dayPlan of d?[plan[d-1]]:plan)for(const name of dayPlan)for(const x of recipes[name].ingredients)totals.set(x.name,(totals.get(x.name)||0)+x.g);if(broth.onShoppingList&&own(pantry,broth.name))totals.set(broth.name,broth.g*(d?1:plan.length));return totals}
+function allShopping(d=0){const totals=new Map();for(const dayPlan of d?[plan[d-1]]:plan)for(const name of dayPlan)for(const x of recipes[name].ingredients)if(x.name!=='Brewed black coffee')totals.set(x.name,(totals.get(x.name)||0)+x.g);if(broth.onShoppingList&&own(pantry,broth.name))totals.set(broth.name,broth.g*(d?1:plan.length));return totals}
 function shoppingQuantity(n,g,d=0){if(n!=='Almonds')return quantity(n,g);const days=d?[plan[d-1]]:plan;const count=days.flat().flatMap(name=>recipes[name].ingredients).filter(x=>x.name===n).reduce((total,x)=>total+almondCount(x.g),0);return '≈ '+count+' whole almonds'}
 function checkedSet(){return new Set((files['Shopping.md']||'').split('\n').map(l=>l.match(/^- \[x\] (.+?) — /i)?.[1]).filter(Boolean))}
 function shoppingMd(checked){return '# Shopping list\n\nFive days · one person · edible weights\n\n'+[...allShopping()].sort(([a],[b])=>a.localeCompare(b)).map(([name,g])=>'- ['+(checked.has(name)?'x':' ')+'] '+name+' — '+shoppingQuantity(name,g)).join('\n')+'\n'}
@@ -197,7 +235,7 @@ const siblings=name=>Object.keys(recipes).filter(n=>recipes[n].file===recipes[na
 const kcalRange=names=>{const k=names.map(n=>round(recipes[n].kcal)),a=Math.min(...k),b=Math.max(...k);return a===b?a:a+'–'+b};
 function recipeGrid(){return Object.entries(recipes).filter(([n,r])=>siblings(n)[0]===n&&[r.file,...siblings(n)].some(x=>x.toLowerCase().includes(filter.toLowerCase()))&&(typeFilter==='All'||plan.some(row=>row[slots.indexOf(typeFilter)]===n))).map(([n,r])=>'<button class="recipeTile" data-recipe="'+attr(n)+'"><span class="slot">'+slots[plan.find(row=>row.includes(n)).indexOf(n)]+'</span><h3>'+esc(r.file)+'</h3><span class="hint">'+kcalRange(siblings(n))+' kcal · '+r.ingredients.length+' ingredient'+(r.ingredients.length===1?'':'s')+'</span></button>').join('')||'<p class="empty">No matching recipes.</p>'}
 function recipePage(){return titles('Recipe book','Plant-based recipes for one, with weighed ingredients and step-by-step methods.')+'<section class="card prepLink"><div><h3>Two cooking sessions</h3><p class="hint">Day 1 · two portions each of carrot–ginger, tomato–pepper and lemony zucchini. Day 4 · two carrot–ginger, one tomato–pepper and one lemony zucchini.</p></div>'+btn('batch','Batch-prep checklist')+'</section><div class="filters"><input id="search" aria-label="Search recipes" placeholder="Search recipes" value="'+attr(filter)+'"><select id="type" aria-label="Meal type">'+['All',...slots].map(s=>'<option '+(s===typeFilter?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div id="recipeGrid" class="pageGrid">'+recipeGrid()+'</div>'}
-function shopping(){const totals=allShopping(shoppingDay),checked=checkedSet(),groups=new Map();for(const [name,g] of [...totals].sort(([a],[b])=>a.localeCompare(b))){if(!showBought&&checked.has(name))continue;const group=pantry[name].group;if(!groups.has(group))groups.set(group,[]);groups.get(group).push([name,g])}return titles('Shopping list','Combined edible weights for one person. Check off what you already have.')+'<div class="filters"><select id="shopday" aria-label="Shopping period">'+[0,1,2,3,4,5].map(d=>'<option value="'+d+'" '+(d===shoppingDay?'selected':'')+'>'+(d?'Day '+d:'All five days')+'</option>').join('')+'</select><label><input type="checkbox" id="bought" '+(showBought?'checked':'')+'> Show checked</label><span class="hint">'+[...totals.keys()].filter(n=>checked.has(n)).length+' / '+totals.size+' checked</span></div><div class="pageGrid">'+([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([group,items])=>'<section class="card"><h3>'+esc(group)+'</h3>'+items.map(([n,g])=>'<label class="checkrow"><input type="checkbox" data-shop="'+attr(n)+'" '+(checked.has(n)?'checked':'')+'><span class="itemName">'+esc(n)+(n==='Brewed black coffee'?' (prepared)':'')+'</span><span class="quantity">'+shoppingQuantity(n,g,shoppingDay)+'</span></label>').join('')+'</section>').join('')||'<p>Everything is checked for this period.</p>')+'</div>'}
+function shopping(){const totals=allShopping(shoppingDay),checked=checkedSet(),groups=new Map();for(const [name,g] of [...totals].sort(([a],[b])=>a.localeCompare(b))){if(!showBought&&checked.has(name))continue;const group=pantry[name].group;if(!groups.has(group))groups.set(group,[]);groups.get(group).push([name,g])}return titles('Shopping list','What to buy for one person, with the exact amount you need on the right. Pack sizes vary by shop.')+'<div class="filters"><select id="shopday" aria-label="Shopping period">'+[0,1,2,3,4,5].map(d=>'<option value="'+d+'" '+(d===shoppingDay?'selected':'')+'>'+(d?'Day '+d:'All five days')+'</option>').join('')+'</select><label><input type="checkbox" id="bought" '+(showBought?'checked':'')+'> Show checked</label><span class="hint">'+[...totals.keys()].filter(n=>checked.has(n)).length+' / '+totals.size+' checked</span></div><div class="pageGrid">'+([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([group,items])=>'<section class="card"><h3>'+esc(group)+'</h3>'+items.map(([n,g])=>'<label class="checkrow"><input type="checkbox" data-shop="'+attr(n)+'" '+(checked.has(n)?'checked':'')+'><span class="itemName">'+esc(n)+'<small class="about">'+(shoppingDay?'≈ '+everydayAmount(n,g):toBuy(n,g))+'</small></span><span class="quantity">'+grams(g)+' g</span></label>').join('')+'</section>').join('')||'<p>Everything is checked for this period.</p>')+'</div>'}
 const journalFile='Seven-Day-Fasting-Journal.md';
 function backup(){
  const perDay=[1,2,3,4,5].map(d=>round(planned(d))),low=Math.min(...perDay),high=Math.max(...perDay);
@@ -234,9 +272,10 @@ function showBerryRecipe(name){
   +'<section class="recipeBatch"><h4>Each day <span>· finish one jar</span></h4><ul>'+item(milk)+names.map(n=>'<li>'+displayIngredient(recipes[n].ingredients[0])+' on days '+list(daysOf(n))+'</li>').join('')+'</ul></section>'
   +'<h3>Method</h3><ol>'+r.method.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>');
 }
+function batchLine(l){const m=l.match(/^([\d.]+) g (.+)$/),almonds=l.match(/^About (\d+) whole almonds$/);return almonds?displayIngredient({name:'Almonds',g:round(almonds[1]*28.35/23)}):m?displayIngredient({name:m[2],g:+m[1]}):esc(l)}
 function openBatch(){
  const raw=files['Batch prep.md']||'';let i=0;
- const lines=raw.split('\n').map(l=>l.startsWith('# ')?'<h2>'+esc(l.slice(2))+'</h2>':l.startsWith('## ')?'<h3>'+esc(l.slice(3))+'</h3>':l.startsWith('### ')?'<h4>'+esc(l.slice(4))+'</h4>':/^- \[[ x]\] /.test(l)?'<label class="checkrow"><input data-prep="'+(i++)+'" type="checkbox" '+(l[3]==='x'?'checked':'')+'>'+esc(l.slice(6).replaceAll('[[','').replaceAll(']]',''))+'</label>':l.startsWith('- ')?'<div>'+esc(l.slice(2))+'</div>':l.startsWith('[Food')?'<a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noreferrer">Food storage guidance</a>':'<p>'+esc(l)+'</p>');
+ const lines=raw.split('\n').map(l=>l.startsWith('# ')?'<h2>'+esc(l.slice(2))+'</h2>':l.startsWith('## ')?'<h3>'+esc(l.slice(3))+'</h3>':l.startsWith('### ')?'<h4>'+esc(l.slice(4))+'</h4>':/^- \[[ x]\] /.test(l)?'<label class="checkrow"><input data-prep="'+(i++)+'" type="checkbox" '+(l[3]==='x'?'checked':'')+'>'+esc(l.slice(6).replaceAll('[[','').replaceAll(']]',''))+'</label>':l.startsWith('- ')?'<div>'+batchLine(l.slice(2))+'</div>':l.startsWith('[Food')?'<a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noreferrer">Food storage guidance</a>':'<p>'+esc(l)+'</p>');
  openModal('<div class="recipeBody batch">'+lines.join('')+'</div>');
 }
 function showPortion(i){const name=plan[day-1][i],n=food(day).portions[i];openModal('<span class="kicker">Day '+day+' · '+slots[i]+'</span><h2>'+esc(name)+'</h2><form id="portionForm" data-slot="'+i+'"><label class="field">Servings eaten<input name="count" type="number" min="0" max="100" step="0.01" value="'+(n||1)+'" required></label><p class="hint">One serving is approximately '+round(recipes[name].kcal)+' kcal.</p><div class="actions"><button class="primary">Save portion</button>'+(n?'<button type="button" data-clearportion="'+i+'">Remove entry</button>':'')+'</div></form>')}
@@ -341,3 +380,5 @@ async function init(){try{
  day=clockState().d;openRoute();render();tick();setInterval(tick,1000)
  }catch(err){root.innerHTML='<h1>The app could not open</h1><p>'+esc(err.message)+'</p>'}}
 init();
+// Fetched early so the circle doesn't appear late when the screen turns dark.
+new Image().src='today/ring-light.webp';
