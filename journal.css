@@ -4,20 +4,15 @@
 .journal .moment{min-height:0;display:flex;flex-direction:column}
 .journal.asking .moment{min-height:290px}
 .journal.asking .moment>.big{margin-top:auto}
-.journal:has(.compare) .circle{--s:min(.8px,80vw/390)}
-.journal h1{margin:2px 0 12px;font-size:1.6rem;line-height:1.16;letter-spacing:-.02em;color:var(--head);text-wrap:balance}
+.journal:has(.compare) .circle{--s:min(.7px,70vw/390)}
 .journal .say h1{margin:0;font-size:1.9rem;text-align:center}
-.evening .journal.asking h1{margin-top:6px;font-size:1.35rem}
-.journal .rate{display:flex;align-items:center;gap:8px;min-height:50px;margin-bottom:6px}
-.journal .rate b{width:88px;flex:none;font-size:.94rem;font-weight:600;line-height:1.15}
-.journal .rate em,.compare em{display:block;font:italic 400 1rem/1.2 var(--serif);color:var(--tap)}
-.journal .rate [role=group]{flex:1;gap:6px;margin:0}
-.journal .rate button{min-width:0;min-height:44px;font-weight:600}
+.journal .rate{margin-bottom:12px}
+.journal .rate b{font-size:.94rem;font-weight:600}
+.journal .rate em,.compare em{font:italic 400 1rem/1.2 var(--serif);color:var(--tap)}
+.journal .rate button{font-weight:600}
 .journal textarea{display:block;width:100%;margin-bottom:16px;padding:10px 13px;border:1px solid #cdb5bf;border-radius:14px;line-height:1.4;resize:none}
 .evening .journal textarea{background:#4a1a34;border-color:#8a5a72;color:#fbe9df}
 .journal textarea:focus-visible{outline:3px solid #c78b49;outline-offset:2px}
-.sunday{margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#f6dfc6;color:#34252f;white-space:pre-wrap;overflow-wrap:anywhere}
-.sunday b{display:block;font-size:max(12.5px,.88rem)}
 .journal .bowl{display:grid;place-items:center;border:1px solid var(--rule);background:#fff;color:var(--tap)}
 .evening .journal .bowl{background:#6e3853;border-color:transparent}
 .journal .bowl>svg{width:24px;height:24px;stroke-width:1.8}
@@ -32,3 +27,7 @@
 .backup .file{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;border-radius:28px}
 .backup .file+.hint{margin-top:10px}
 body.onToday{min-height:100vh;min-height:100dvh}
+/* Ten choices in one line, the same for every scale, here and on Today. */
+.rate [role=group]{gap:3px}
+.rate button{min-width:0;border-radius:17px}
+.evening .journal textarea::placeholder{color:#dcbfcb;opacity:1}

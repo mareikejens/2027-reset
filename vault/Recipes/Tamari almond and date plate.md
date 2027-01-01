@@ -10,6 +10,6 @@
 
 ## Method
 
-1. During batch prep, toast the almonds and pumpkin seeds in a dry pan over medium heat for 2–3 minutes, shaking often.
+1. On each cooking day, toast the almonds and pumpkin seeds in a dry pan over medium heat for 2–3 minutes, shaking often.
 2. Remove from the heat, add the tamari, stir, then spread on a plate to cool.
 3. Split the pitted dates and dust one half with cocoa. Serve the two date bites with the crunchy nuts and seeds.
