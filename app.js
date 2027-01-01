@@ -175,7 +175,7 @@ function dayBowls(selected){const l=food(day),short={4:'Milk',5:'Coffee'};return
 const canRate=()=>typeof journalFeel==='function'&&typeof setJournalFeel==='function';
 function ratings(n){
  const now=journalFeel(n)||{},base=journalFeel(0)||{};
- return [['mood','Overall mood',10],['clear','Mental clarity',5]].map(([key,label,max])=>'<div class="rate'+(max>5?' wide':'')+'"><div class="rowend"><b>'+label+'</b>'+(n&&base[key]?'<small>Day 0: '+base[key]+'</small>':'')+'</div><div role="group" aria-label="'+label+', 1 to '+max+'">'+Array.from({length:max},(_,i)=>i+1).map(v=>'<button data-rate="'+key+'" data-value="'+v+'" aria-pressed="'+(now[key]===v)+'">'+v+'</button>').join('')+'</div></div>').join('');
+ return [['mood','Overall mood'],['clear10','Mental clarity']].map(([key,label])=>'<div class="rate"><div class="rowend"><b>'+label+'</b>'+(n&&base[key]?'<small>Day 0: '+base[key]+'</small>':'')+'</div><div role="group" aria-label="'+label+', 1 to 10">'+Array.from({length:10},(_,i)=>i+1).map(v=>'<button data-rate="'+key+'" data-value="'+v+'" aria-pressed="'+(now[key]===v)+'">'+v+'</button>').join('')+'</div></div>').join('');
 }
 const feelButton=label=>btn('journal',label,'big primary');
 // Opens whichever check-in fits the time of day.

@@ -7,25 +7,28 @@ const storageKey='2027-reset-journal-v1';
 const moments=['morning','lunch','evening'];
 const momentName={morning:'Morning',lunch:'Lunch',evening:'Evening'};
 const momentIcon={morning:'M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M4.5 10.5l2 2M19.5 10.5l-2 2',lunch:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',evening:'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z'};
-// What each check-in asks, besides one free text field. Nothing is asked twice in a day.
-// id: the name in storage. max: the end of the scale, which starts at 1.
+// What each check-in asks, besides one free text field: overall mood every time, then what fits the time of day.
+// Every scale runs from 1 to 10, so they line up and a 5 means the same everywhere. One word stands for two numbers.
+// id: the name in storage.
+const top=10;
+const mood=id=>({id,label:'Overall mood',words:['heavy','low','okay','good','great']});
 const ask={
- morning:[{id:'sleep',label:'Sleep',max:5,words:['rough','light','okay','good','deep']}],
- lunch:[{id:'energy',label:'Energy level',max:5,words:['empty','low','steady','good','strong']}],
- evening:[{id:'overall',label:'Overall mood',max:10},{id:'clear',label:'Mental clarity',max:5,words:['foggy','hazy','okay','clear','sharp']}]};
+ morning:[mood('morningMood'),{id:'sleepQuality',label:'Sleep',words:['rough','light','okay','good','deep']}],
+ lunch:[mood('lunchMood'),{id:'energyLevel',label:'Energy level',words:['empty','low','steady','good','strong']}],
+ evening:[mood('overall'),{id:'clarity',label:'Mental clarity',words:['foggy','hazy','okay','clear','sharp']}]};
 const allRatings=Object.values(ask).flat();
 const allDays=[0,1,2,3,4,5,6];
 const heading=d=>d===6?'Day after':'Day '+d;
-const inWords=(r,v)=>r.words?r.words[v-1]:v+' of '+r.max;
+const inWords=(r,v)=>v?r.words[Math.ceil(v/2)-1]:'';
 
 // --- Storage ---
-const fits=(r,v)=>Number.isInteger(v)&&v>=1&&v<=r.max;
+const fits=v=>Number.isInteger(v)&&v>=1&&v<=top;
 // Keep only what we recognise, so a damaged or edited file can never break the screen.
 function clean(raw){
  return allDays.map(d=>{const from={...raw?.[d]},day={};
-  // Until 1 January 2027 the morning asked for energy and for mood from 1 to 5. Carry those over.
-  from.energy??=from.morningEnergy;from.overall??=from.mood*2;
-  for(const r of allRatings)if(fits(r,from[r.id]))day[r.id]=from[r.id];
+  // Ratings used to run from 1 to 5, under other names. Carry them over doubled, so a 4 of 5 becomes an 8 of 10.
+  from.morningMood??=from.mood*2;from.sleepQuality??=from.sleep*2;from.energyLevel??=(from.energy??from.morningEnergy)*2;from.clarity??=from.clear*2;
+  for(const r of allRatings)if(fits(from[r.id]))day[r.id]=from[r.id];
   for(const m of moments)if(typeof from[m]==='string'&&from[m])day[m]=from[m];
   return day});
 }
@@ -53,7 +56,7 @@ function saveOrWarn(d,values){
  if(!change(d,values))notify('This iPhone did not save that. Go to Backup and save a copy before you close the app.');
 }
 // When something was first and last entered, for the look-back after the fast. Kept apart from the entries,
-// so it cannot damage them. what: sleep, energy, overall, clear, morning, lunch, evening, or a meal or extra from app.js.
+// so it cannot damage them. what: morningMood, sleepQuality, lunchMood, energyLevel, overall (the evening mood), clarity, morning, lunch, evening, or a meal or extra from app.js.
 const timesKey='2027-reset-times-v1';
 function stampTime(d,what,there){
  try{
@@ -73,16 +76,17 @@ function dateLine(d){const t=longDate(d),iso=t.getFullYear()+'-'+pad(t.getMonth(
 // A line that starts with # would become a heading and break the note apart, so it gets a backslash.
 const protect=s=>s.replace(/\r\n?/g,'\n').trim().replace(/^(\\*#)/gm,'\\$1');
 const unprotect=s=>s.trim().replace(/^\\(\\*#)/gm,'$1');
-const ratingText=(d,m)=>ask[m].filter(r=>days[d][r.id]).map(r=>r.label+': '+(r.words?r.words[days[d][r.id]-1]+' ('+days[d][r.id]+'/'+r.max+')':days[d][r.id]+'/'+r.max)).join(', ');
+const ratingText=(d,m)=>ask[m].filter(r=>days[d][r.id]).map(r=>r.label+': '+inWords(r,days[d][r.id])+' ('+days[d][r.id]+'/'+top+')').join(', ');
 function markdown(){
  const day=d=>'## '+heading(d)+'\n\n'+dateLine(d)+'\n\n'+moments.map(m=>['### '+momentName[m],ratingText(d,m),protect(days[d][m]||'')].filter(Boolean).join('\n\n')).join('\n\n');
  return allDays.map(d=>'[[#'+heading(d)+']]').join(' · ')+'\n\n'+allDays.map(day).join('\n\n')+'\n';
 }
-// Sleep, Energy and Mood are how the first version wrote the morning ratings.
-const ratingLabels={Sleep:'sleep',Energy:'morningEnergy',Mood:'mood','Energy level':'energy','Overall mood':'overall','Mental clarity':'clear'};
-const oneRating='(?:'+Object.keys(ratingLabels).join('|')+'): (?:[a-z]+ \\([1-5]/5\\)|\\d+/10)';
+// Energy and Mood are how the first version wrote the morning ratings.
+const ratingLabels={Sleep:'sleepQuality',Energy:'energyLevel',Mood:'morningMood','Energy level':'energyLevel','Mental clarity':'clarity'};
+const oneRating='(?:Overall mood|'+Object.keys(ratingLabels).join('|')+'): [a-z]+ \\((?:[1-5]/5|\\d+/10)\\)';
 const onlyRatings=new RegExp('^'+oneRating+'(?:, '+oneRating+')*$');
-const readRatings=line=>Object.fromEntries(line.split(', ').map(part=>[ratingLabels[part.split(':')[0]],+part.match(/(\d+)\/\d+/)[1]]));
+// Overall mood has the same label in every check-in, so the check-in decides which one it is. Older copies count to 5.
+const readRatings=(line,m)=>Object.fromEntries(line.split(', ').map(part=>[ratingLabels[part.split(':')[0]]||ask[m][0].id,part.match(/(\d+)\/(\d+)/).slice(1).reduce((v,of)=>v*top/of)]));
 // The first version had a question for each check-in. Copies saved then can still be brought back.
 const ratingsLine='Morning — sleep, energy, mood:';
 const firstVersion=[
@@ -106,7 +110,7 @@ function parse(md){
   const spots=moments.filter(m=>!first||firstVersion[d][m]).map(m=>{const line='\n'+(first?firstVersion[d][m]:'### '+momentName[m])+'\n',i=part.indexOf(line,at);if(i<0)throw Error(heading(d)+' is not complete in that file.');at=i+line.length-1;return {m,i,from:at}});
   spots.forEach(({m,from},k)=>{
    const blocks=part.slice(from,spots[k+1]?.i??part.length).trim().split('\n\n'),at=first?blocks.length-1:0; // ratings used to come last
-   if(onlyRatings.test(blocks[at]))Object.assign(found[d],readRatings(blocks.splice(at,1)[0]));
+   if(onlyRatings.test(blocks[at]))Object.assign(found[d],readRatings(blocks.splice(at,1)[0],m));
    const answer=unprotect(blocks.join('\n\n'));if(answer)found[d][m]=answer;
   });
  }
@@ -150,14 +154,14 @@ const inMeals=n=>n*25/totalMoments; // circle() counts in 25 meals, the journal 
 const paintedNow=()=>inMeals(totalFilled());
 const ring=total=>{const own=filledCount(day);return circle(Math.min(inMeals(totalFilled()-own),total),total,{top:'Day',big:day===6?'after':day,sub:own+' of '+moments.length+(done?' check-ins':''),word:day===6,action:'journalWeek'},moment==='evening')};
 const steps=n=>Array.from({length:n},(_,i)=>i+1);
-const rating=r=>'<div class="rate'+(r.max>5?' wide':'')+'"><b>'+r.label+(r.words?'<em>'+(r.words[days[day][r.id]-1]||'')+'</em>':'')+'</b><div role="group" aria-label="'+r.label+', 1 to '+r.max+'">'+steps(r.max).map(v=>'<button data-journal-rate="'+r.id+'" data-value="'+v+'" aria-label="'+v+(r.words?', '+r.words[v-1]:'')+'" aria-pressed="'+(days[day][r.id]===v)+'">'+v+'</button>').join('')+'</div></div>';
+const rating=r=>'<div class="rate"><div class="rowend"><b>'+r.label+'</b><em>'+inWords(r,days[day][r.id])+'</em></div><div role="group" aria-label="'+r.label+', 1 to '+top+'">'+steps(top).map(v=>'<button data-journal-rate="'+r.id+'" data-value="'+v+'" aria-label="'+v+', '+inWords(r,v)+'" aria-pressed="'+(days[day][r.id]===v)+'">'+v+'</button>').join('')+'</div></div>';
 const finishLabel=()=>filled(day,moment)?'Paint it in':'Skip for now';
 function questions(){
- return ask[moment].map(rating).join('')+'<textarea id="journalText" aria-label="'+momentName[moment]+' notes" placeholder="Write anything" rows="'+(moment==='evening'?3:5)+'">'+esc(days[day][moment]||'')+'</textarea><button class="big primary" data-journal="finish">'+finishLabel()+'</button>';
+ return ask[moment].map(rating).join('')+'<textarea id="journalText" aria-label="'+momentName[moment]+' notes" placeholder="Write anything" rows="3">'+esc(days[day][moment]||'')+'</textarea><button class="big primary" data-journal="finish">'+finishLabel()+'</button>';
 }
 function compare(){
- const rows=[...ask.evening,...ask.lunch].filter(r=>days[0][r.id]&&days[6][r.id]);
- return rows.length?'<dl class="compare">'+rows.map(r=>'<div><dt>'+r.label+'</dt><dd>Day 0: '+inWords(r,days[0][r.id])+'</dd><dd><em>now '+inWords(r,days[6][r.id])+'</em></dd></div>').join('')+'</dl>':'';
+ const rows=['overall','clarity','energyLevel'].map(id=>allRatings.find(r=>r.id===id)).filter(r=>days[0][r.id]&&days[6][r.id]);
+ return rows.length?'<dl class="compare">'+rows.map(r=>'<div><dt>'+r.label+'</dt><dd>Day 0: '+days[0][r.id]+'</dd><dd><em>now '+days[6][r.id]+'</em></dd></div>').join('')+'</dl>':'';
 }
 function after(){
  const whole=totalFilled()===totalMoments,all=filledCount(day)===moments.length;
@@ -220,13 +224,14 @@ load();
 
 // --- Shared with app.js ---
 window.journal={screen,openNow,markdown,restore,lastCopy,hasEntries:()=>hasEntries(days),hasEntriesIn(md){try{return hasEntries(clean(parse(md)))}catch{return false}}};
-// Today shows and saves the evening ratings through these. day: 0 is prep day, 6 the day after. mood goes to 10, the others to 5.
-const feelIds={mood:'overall',clear:'clear',energy:'energy'};
+// Today shows and saves the evening ratings through these. day: 0 is prep day, 6 the day after. All run from 1 to 10 and mood is the evening one.
+// clear and energy are the same ratings in five steps, for code written before the scales went to 10.
+const feels={mood:['overall',1],clear10:['clarity',1],energy10:['energyLevel',1],clear:['clarity',2],energy:['energyLevel',2]};
 window.stampTime=stampTime;
-window.journalFeel=d=>Object.fromEntries(Object.entries(feelIds).map(([name,id])=>[name,days[d]?.[id]??null]));
+window.journalFeel=d=>Object.fromEntries(Object.entries(feels).map(([name,[id,by]])=>[name,Math.ceil(days[d]?.[id]/by)||null]));
 window.setJournalFeel=(d,values)=>{
  if(!days[d])return false;const wanted={};
- for(const [name,id] of Object.entries(feelIds))if(name in values){if(values[name]!==null&&!fits(allRatings.find(r=>r.id===id),values[name]))return false;wanted[id]=values[name]}
+ for(const [name,[id,by]] of Object.entries(feels))if(name in values){const v=values[name]===null?null:values[name]*by;if(v!==null&&!fits(v))return false;wanted[id]=v}
  return change(d,wanted);
 };
 })();
