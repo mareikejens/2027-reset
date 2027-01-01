@@ -7,7 +7,7 @@ Logged: 0 kcal
 
 | Meal | Recipe | Servings eaten | Logged kcal |
 | --- | --- | --- | --- |
-| Breakfast | [[Raspberry walnut oats]] | 0 | 0 |
+| Breakfast | [[Berry walnut oats]] · raspberry | 0 | 0 |
 | Lunch | [[Tomato and red pepper soup]] | 0 | 0 |
 | Snack | [[Tamari almond and date plate]] | 0 | 0 |
 | Dinner | [[Lemony zucchini, pea and tofu soup]] | 0 | 0 |

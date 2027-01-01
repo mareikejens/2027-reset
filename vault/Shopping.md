@@ -19,7 +19,7 @@ Five days · one person · edible weights
 - [ ] Pumpkin seeds — 18 g
 - [ ] Raspberries — 180 g
 - [ ] Red pepper — 300 g
-- [ ] Rolled oats — 114 g
+- [ ] Rolled oats — 110 g
 - [ ] Silken tofu — 800 g
 - [ ] Smoked paprika — 3 g
 - [ ] Tamari — 10 g
