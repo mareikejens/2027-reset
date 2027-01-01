@@ -208,7 +208,8 @@ document.addEventListener('visibilitychange',()=>{
 load();
 
 // --- Shared with app.js ---
-window.journal={screen,openNow,markdown,restore,lastCopy,hasEntries:()=>hasEntries(days),hasEntriesIn(md){try{return hasEntries(clean(parse(md)))}catch{return false}}};
+// words: what was written on a day, the evening first. eveningWords: the names of the evening ratings from 1 to 5.
+window.journal={words:d=>(days[d]?.evening||'').trim()||(days[d]?.lunch||'').trim(),eveningWords:Object.fromEntries(eveningRatings.map(r=>[r.id,r.words])),screen,openNow,markdown,restore,lastCopy,hasEntries:()=>hasEntries(days),hasEntriesIn(md){try{return hasEntries(clean(parse(md)))}catch{return false}}};
 // Today shows and saves the two evening ratings through these. day: 0 is prep day, 6 the day after.
 window.journalFeel=d=>({energy:days[d]?.energy??null,clear:days[d]?.clear??null});
 window.setJournalFeel=(d,values)=>{
