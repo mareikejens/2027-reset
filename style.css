@@ -69,9 +69,12 @@ input[type=checkbox]{accent-color:var(--plum)}
 .recipeBody ul,.recipeBody ol{padding-left:21px}
 .recipeBody li{margin:6px 0}
 .recipeBody .line{margin:3px 0}
-dialog{position:fixed;width:min(550px,94vw);max-height:86vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:30px;background:#fff;color:var(--ink)}
+dialog{position:fixed;width:min(550px,94vw);max-height:86vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:0;background:#fff;color:var(--ink)}
+/* The padding is here and not on dialog, so the close button can stay in the corner while a long guide scrolls. */
+#modal{padding:30px}
+dialog:focus{outline:none}
 dialog::backdrop{background:#24141dc2}
-.dismiss{position:absolute;right:12px;top:12px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:1.3rem;background:var(--rose)}
+.dismiss{position:sticky;top:12px;z-index:1;float:right;margin:12px 12px 0;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:1.3rem;background:var(--rose)}
 .stats{display:flex;gap:10px;margin:14px 0}
 .stats span{padding:5px 10px;border-radius:8px;background:var(--rose);font-size:max(12.5px,.86rem)}
 #notice:not(:empty){position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 15px;background:var(--plum-dark);color:#fff;border-radius:10px;z-index:10;max-width:90vw;width:max-content}
@@ -208,6 +211,13 @@ nav svg{display:none}
  .evening nav{background:#3a1127;border-color:#5c2b43}
  .evening nav a{color:#dcbfcb}
  .evening nav a[aria-current=page]{color:#f2a660}
+}
+/* Opened from the Home Screen, the page runs to the very bottom of the iPhone, but iOS reports a safe area of 0.
+   So the bar keeps its own space: labels end 34px up, clear of the home indicator. */
+@media(display-mode:standalone) and (max-width:760px){
+ nav{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+ main{padding-bottom:112px}
+ .onToday main{padding-bottom:132px}
 }
 .about{color:var(--muted);font-size:max(12.5px,.88em);white-space:nowrap}
 .itemName .about{display:block;margin-top:2px;text-decoration:none}
