@@ -27,6 +27,7 @@ Estimated kilocalories per 100 g of edible ingredient. Values are rounded generi
 | Tamari | Pantry | 60 |
 | Unsweetened almond milk | Drinks | 15 |
 | Unsweetened cocoa | Pantry | 228 |
+| Vegetable broth powder (Gemüsebrühe) | Pantry | 225 |
 | Walnuts | Nuts and seeds | 654 |
 | Yellow onion | Produce | 40 |
 | Zucchini | Produce | 17 |

@@ -25,6 +25,7 @@ Five days · one person · edible weights
 - [ ] Tamari — 10 g
 - [ ] Unsweetened almond milk — 1150 g
 - [ ] Unsweetened cocoa — 5 g
+- [ ] Vegetable broth powder (Gemüsebrühe) — 20 g
 - [ ] Walnuts — 60 g
 - [ ] Yellow onion — 200 g
 - [ ] Zucchini — 450 g

@@ -14,6 +14,8 @@ A plant-based menu for one person, with alternating berry and walnut oats, three
 
 The personal planning ceiling is 750 kcal on each day. Estimates include every listed meal, the golden milk and the optional coffee. A lower intake earns no extra credit. Weights are edible portions; weigh the oats dry, fruit after removing stems, and coffee after brewing. Brands, produce and kitchen measures vary. Cook all three soups on both prep days: two portions of each on day 1, then two carrot–ginger, one tomato–pepper and one lemony zucchini on day 4. See [[Batch prep]] for scaled quantities, portions and storage. The tracker sums displayed, rounded per-serving estimates.
 
+One cup of vegetable broth is optional each day: 4 g powder in 200 ml hot water, about 9 kcal and 1.6 g salt. It is not part of the daily estimates above. Use the dose and values on your own packet, and keep to one cup because broth is salty.
+
 ## How this relates to fasting-mimicking research
 
 The 2017 human trial studied a formulated five-day diet providing approximately 1,100 kcal on day one and 720 kcal on each remaining day. This homemade menu follows your separate 750-kcal ceiling from the first day. Its nutrient balance and effects on autophagy have not been validated. The recipes and snack portions are original, with meals rotated across the five days. Discuss this specific lower-energy first day with your clinician, particularly if your previous discussion concerned another plan. Follow any individual instructions on medicines or supplements from your clinician. The menu counts food and drinks only.
