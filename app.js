@@ -61,7 +61,7 @@ function shoppingQuantity(n,g,d=0){if(n!=='Almonds')return quantity(n,g);const d
 function checkedSet(){return new Set((files['Shopping.md']||'').split('\n').map(l=>l.match(/^- \[x\] (.+?) — /i)?.[1]).filter(Boolean))}
 function shoppingMd(checked){return '# Shopping list\n\nFive days · one person · edible weights\n\n'+[...allShopping()].sort(([a],[b])=>a.localeCompare(b)).map(([name,g])=>'- ['+(checked.has(name)?'x':' ')+'] '+name+' — '+shoppingQuantity(name,g)).join('\n')+'\n'}
 function notify(msg){clearTimeout(toastId);const n=document.querySelector('#notice');n.textContent=msg;toastId=setTimeout(()=>n.textContent='',4500)}
-function localSave(){if(window.fiveVault)return;try{const diff=Object.fromEntries(Object.entries(files).filter(([k,v])=>v!==seed[k]));localStorage.setItem(storeKey,JSON.stringify(diff));storageIssue=false}catch{storageIssue=true;notify('Browser storage unavailable. Export your notebook before closing.')}}
+function localSave(){if(window.fiveVault)return;try{const diff=Object.fromEntries(Object.entries(files).filter(([k,v])=>v!==seed[k]));localStorage.setItem(storeKey,JSON.stringify(diff));storageIssue=false}catch{storageIssue=true;notify('This iPhone did not save that. Go to Backup and download everything before you close the app.')}}
 function saveFile(path,content){
  if(files[path]===content)return;files[path]=content;localSave();
  if(disk&&!diskConflict)queueWrite(path,content);
@@ -72,7 +72,7 @@ function queueWrite(path,content){
   const res=window.fiveVault?await window.fiveVault.write(path,lastDisk[path]??null,content):await fetch('/_notes',{method:'POST',headers:{'Content-Type':'application/json','X-Five-Days':'1'},body:JSON.stringify({path,before:lastDisk[path]??null,content})});
   if(!res.ok)throw Error(res.status===409?'A Markdown file changed on disk.':'Could not write to the Markdown folder.');
   lastDisk[path]=content;
- }).catch(err=>{diskConflict=true;notify(err.message+' Export your browser copy from Notebook.');if(page==='notebook')render()})
+ }).catch(err=>{diskConflict=true;notify(err.message+' Go to Backup and download everything.');if(page==='backup')render()})
 }
 function planned(d){return plan[d-1].reduce((sum,n)=>sum+round(recipes[n].kcal),0)}
 function actual(d){const l=food(d);return l.portions.reduce((sum,n,i)=>sum+round(n*recipes[plan[d-1][i]].kcal),0)+l.extra.reduce((sum,x)=>sum+x.kcal,0)}
@@ -118,7 +118,7 @@ function circle(before,total,core,dark){
  const ring='today/ring'+(dark?'-light':'')+'.webp',start=at(before/25),now=at(total/25);
  const paint=total>=25?'<img src="'+ring+'" alt="">':
   (total>before?'<div class="arc" style="'+mask(now,before?start+3:360)+'"><div class="apricot"></div></div>':'')+(before?'<img class="arc" src="'+ring+'" alt="" style="'+mask(start,360)+'">':'');
- return '<button class="circle" data-action="week" aria-label="'+attr([core.top,core.big,core.sub].join(' ')+'. Show the week')+'"><span class="brush"><img class="trace" src="'+ring+'" alt="">'+paint+'</span><span class="core'+(core.word?' word':'')+'"><span>'+core.top+'</span><strong>'+core.big+'</strong><small'+(core.live?' class="clock"':'')+'>'+core.sub+'</small></span></button>';
+ return '<button class="circle" data-action="'+(core.action||'week')+'" aria-label="'+attr([core.top,core.big,core.sub].join(' ')+'. Show the week')+'"><span class="brush"><img class="trace" src="'+ring+'" alt="">'+paint+'</span><span class="core'+(core.word?' word':'')+'"><span>'+core.top+'</span><strong>'+core.big+'</strong><small'+(core.live?' class="clock"':'')+'>'+core.sub+'</small></span></button>';
 }
 const clockLine=c=>c.status==='Starts in'?'Starts in '+clockText(c.left):clockText(c.left)+' to go';
 function say(title){return '<div class="say"><h1>'+title+'</h1></div>'}
@@ -173,7 +173,7 @@ function today(){
   +(fasting?'<div class="moreRow"><span>Food on Day '+n+'</span><small>'+round(actual(n))+' of '+round(planned(n))+' kcal</small></div>'+brothRow(n,l)+l.extra.map((x,i)=>x.label===broth.label?'':'<div class="moreRow"><span>'+esc(x.label)+'</span><small>'+x.kcal+' kcal</small><button class="plain small" data-remove="'+i+'" aria-label="Remove '+attr(x.label)+'">Remove</button></div>').join('')+taskRow('Add an extra ingredient','','data-action="extra"'):'')
   +(n===programDay()&&fasting&&mealsDone(n)===5&&picked===null?taskRow('Change today’s meals','','data-pick="3"'):'')
   +taskRow('Cooking plan','','data-action="batch"')+taskRow('Prep day','','data-action="prep0"')+(n===6?taskRow('Adding food back','','data-action="prep6"'):'')
-  +'</section><section class="card journalCard"><span class="kicker">Reflection</span><h3>Seven-day journal</h3><p class="sub">Write in Obsidian.</p>'+journalButton(fasting?day:n<=0?0:'Day after')+'</section></div>';
+  +'</section></div>';
 }
 function openWeek(){
  const now=programDay(),shown=shownDay();
@@ -191,18 +191,14 @@ function recipeGrid(){return Object.entries(recipes).filter(([n])=>n.toLowerCase
 function recipePage(){return titles('Recipe book','Plant-based recipes for one, with weighed ingredients and step-by-step methods.')+'<section class="card prepLink"><div><h3>Two cooking sessions</h3><p class="hint">Day 1 · two portions each of carrot–ginger, tomato–pepper and lemony zucchini. Day 4 · two carrot–ginger, one tomato–pepper and one lemony zucchini.</p></div>'+btn('batch','Batch-prep checklist')+'</section><div class="filters"><input id="search" aria-label="Search recipes" placeholder="Search recipes" value="'+attr(filter)+'"><select id="type" aria-label="Meal type">'+['All',...slots].map(s=>'<option '+(s===typeFilter?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div id="recipeGrid" class="pageGrid">'+recipeGrid()+'</div>'}
 function shopping(){const totals=allShopping(shoppingDay),checked=checkedSet(),groups=new Map();for(const [name,g] of [...totals].sort(([a],[b])=>a.localeCompare(b))){if(!showBought&&checked.has(name))continue;const group=pantry[name].group;if(!groups.has(group))groups.set(group,[]);groups.get(group).push([name,g])}return titles('Shopping list','Combined edible weights for one person. Check off what you already have.')+'<div class="filters"><select id="shopday" aria-label="Shopping period">'+[0,1,2,3,4,5].map(d=>'<option value="'+d+'" '+(d===shoppingDay?'selected':'')+'>'+(d?'Day '+d:'All five days')+'</option>').join('')+'</select><label><input type="checkbox" id="bought" '+(showBought?'checked':'')+'> Show checked</label><span class="hint">'+[...totals.keys()].filter(n=>checked.has(n)).length+' / '+totals.size+' checked</span></div><div class="pageGrid">'+([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([group,items])=>'<section class="card"><h3>'+esc(group)+'</h3>'+items.map(([n,g])=>'<label class="checkrow"><input type="checkbox" data-shop="'+attr(n)+'" '+(checked.has(n)?'checked':'')+'><span class="itemName">'+esc(n)+(n==='Brewed black coffee'?' (prepared)':'')+'</span><span class="quantity">'+shoppingQuantity(n,g,shoppingDay)+'</span></label>').join('')+'</section>').join('')||'<p>Everything is checked for this period.</p>')+'</div>'}
 const journalFile='Seven-Day-Fasting-Journal.md';
-// Note the "Open in Obsidian" buttons target. Separate from journalFile, which is the template's key for download, import and export.
-const journalNote='! 2027-01 Fasting Reset Journaling';
-const journalSection=n=>typeof n==='number'?'Day '+n:n;
-function journalButton(n){return '<button data-openjournal="'+attr(journalSection(n))+'">Open in Obsidian</button>'}
-function journalPage(){
- const vaultName=localStorage.getItem('five-days-obsidian-vault')||'';
- return titles('Journal','A seven-day Markdown note for your Obsidian vault.')+'<div class="narrow"><section class="card"><h2>Write in Obsidian</h2><p class="sub">The buttons open your note “'+esc(journalNote)+'”. Enter your vault’s exact name to open the matching day from here. Your writing stays in Obsidian.</p><label class="field">Obsidian vault name<input id="vaultName" value="'+attr(vaultName)+'" placeholder="Exact name as shown in Obsidian"></label><div class="actions">'+btn('downloadTemplate','Download journal template (.md)')+'</div>'+['Day 0',1,2,3,4,5,'Day after'].map(n=>'<div class="rowend line"><strong>'+esc(journalSection(n))+'</strong>'+journalButton(n)+'</div>').join('')+'</section></div>';
+function backup(){
+ const perDay=[1,2,3,4,5].map(d=>round(planned(d))),low=Math.min(...perDay),high=Math.max(...perDay);
+ return titles('Backup','Everything you enter stays on this iPhone. Save a copy now and then so you can’t lose it.')+'<div class="narrow backup"><section class="card"><h2>Your journal</h2><p class="sub">One text file with all seven days. After the fast, it goes into your Obsidian note.</p><p class="hint">'+journal.lastCopy()+'</p><button class="big primary" data-journal="save">Save a copy</button><button class="textLink" data-journal="copy">Copy as text</button><label class="file">Bring back a saved copy<input type="file" id="journalFile"></label></section><section class="card"><h2>Meals and shopping</h2><p class="sub">Your food log, shopping list, recipes and journal in one download.</p><button class="big primary" data-action="export">Download everything</button><label class="file">Bring back a download<input type="file" id="import" webkitdirectory multiple></label><p class="hint">Unzip the download in Files first, then choose the Five Days folder.</p></section><section class="card"><h2>About this menu</h2><p class="sub">Your menu is about '+(low===high?low:low+'–'+high)+' kcal a day. It is a homemade version. The diet in the study had about 1,100 kcal on the first day.</p><p class="hint"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6816332/" target="_blank" rel="noreferrer">Read the study</a></p></section></div>';
 }
-function notebook(){
- return titles('Markdown export','Your food log and shopping checks stay in this browser until you export.')+'<div class="narrow"><section class="card"><h2>Save to Obsidian</h2><p class="sub">Tap Export to download one ZIP containing the menu, recipes, shopping checks, batch prep, countdown, five food logs and the seven-day journal template. Unzip the Five Days folder into your Obsidian vault on iPhone or Mac.</p><button class="primary" data-action="export">Export Markdown ZIP</button><p class="hint" style="margin-top:16px">The browser does not write into Obsidian automatically. Export again after new checkmarks or meals. The journal template in the ZIP is blank because your reflections live in Obsidian.</p></section><section class="card"><h2>Continue on another device</h2><p class="sub">Your iPhone and Mac browsers have separate local storage. Import an exported Five Days folder to continue a food log elsewhere.</p><label class="file">Import exported folder<input type="file" id="import" webkitdirectory multiple></label></section><section class="card"><h2>About this menu</h2><p class="sub">Your five-day menu totals about 733–739 kcal per day. It is a homemade adaptation. The researched formulation used about 1,100 kcal on day 1.</p><p class="hint"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6816332/" target="_blank" rel="noreferrer">Fasting-mimicking trial</a></p></section></div>';
-}
-function render(){page=location.hash.slice(1)||'today';if(!['today','recipes','shopping','journal','notebook'].includes(page))page='today';document.body.classList.toggle('onToday',page==='today');document.body.classList.remove('evening');document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});root.innerHTML=({today,recipes:recipePage,shopping,journal:journalPage,notebook})[page]();if(storageIssue)root.insertAdjacentHTML('afterbegin','<p class="storageError">Browser storage unavailable. Export a backup from Notebook.</p>')}
+// #journal/lunch opens the journal at one check-in. #notebook is the old name of Backup.
+function route(){const [name,part]=location.hash.slice(1).split('/');return {name:name==='notebook'?'backup':['recipes','shopping','journal','backup'].includes(name)?name:'today',part}}
+function openRoute(){const {name,part}=route();if(name==='journal')journal.openNow(part)}
+function render(){page=route().name;document.body.classList.toggle('onToday',page==='today'||page==='journal');document.body.classList.remove('evening');document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});root.innerHTML=({today,recipes:recipePage,shopping,journal:journal.screen,backup})[page]();if(storageIssue)root.insertAdjacentHTML('afterbegin','<p class="storageError">This iPhone is not saving your entries. Go to Backup and download everything before you close the app.</p>')}
 const modal=document.querySelector('#modal');
 function openModal(html){modal.innerHTML=html;if(!dialog.open)dialog.showModal()}
 function recipeBatch(name,r,firstDay,lastDay){
@@ -233,7 +229,7 @@ function saveSession(change){const raw=files['Session.md']||'',was=k=>eventText(
 function timerForm(){const c=clockState();openModal('<span class="kicker">Five-day countdown</span><h2>Set your start time</h2><form id="timerForm"><label class="field">Start in your local time<input name="start" type="datetime-local" value="'+localDate(c.start||Date.now())+'" required></label><p class="hint">The countdown ends 120 hours after this time. Changing the timer keeps all your entries.</p><div class="actions"><button class="primary">Save start time</button>'+(c.status==='Time remaining'?btn('end','End cycle now'):'')+'</div></form>')}
 function setLog(d,l){saveFile(dayPath(d,'Food'),foodMd(d,l));render()}
 function download(blob,name){if(window.fiveVault){window.fiveVault.download(blob,name).then(()=>notify('Saved to Exports in your vault.')).catch(()=>notify('Could not save the export.'));return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-function exportMap(){const out={...files,'Shopping.md':shoppingMd(checkedSet())};for(let d=1;d<=5;d++)out[dayPath(d,'Food')]=foodMd(d,food(d));out['Five Days.md']='# Five Days\n\n[[Plan]] · [[Batch prep]] · [[Prep and return]] · [[Pantry]] · [[Shopping]] · [[Session]] · [[Seven-Day-Fasting-Journal]]\n\n'+plan.map((_,i)=>'- [[Day '+(i+1)+' - Food]] · [[Seven-Day-Fasting-Journal#Day '+(i+1)+']]').join('\n')+'\n';return out}
+function exportMap(){const out={...files,'Shopping.md':shoppingMd(checkedSet()),[journalFile]:'# Seven-day journal\n\n'+journal.markdown()};for(let d=1;d<=5;d++)out[dayPath(d,'Food')]=foodMd(d,food(d));out['Five Days.md']='# Five Days\n\n[[Plan]] · [[Batch prep]] · [[Prep and return]] · [[Pantry]] · [[Shopping]] · [[Session]] · [[Seven-Day-Fasting-Journal]]\n\n'+plan.map((_,i)=>'- [[Day '+(i+1)+' - Food]] · [[Seven-Day-Fasting-Journal#Day '+(i+1)+']]').join('\n')+'\n';return out}
 // Uncompressed ZIP keeps every note directly readable and needs no external library.
 function zip(notes){
  const enc=new TextEncoder(),parts=[],central=[];let offset=0,csize=0;
@@ -249,11 +245,13 @@ function zip(notes){
 function allowed(path){return ['Plan.md','Pantry.md','Shopping.md','Session.md','Five Days.md','Seven-Day-Fasting-Journal.md','Batch prep.md','Prep and return.md'].includes(path)||/^Recipes\/[^/\\]+\.md$/.test(path)||/^Days\/Day [1-5] - (Food|Journal)\.md$/.test(path)}
 async function importFiles(list){try{
  const selected=[...list].map(f=>[f.webkitRelativePath.split('/').slice(1).join('/'),f]).filter(([p])=>allowed(p));
- if(selected.length>300||selected.reduce((s,[,f])=>s+f.size,0)>4000000)throw Error('Choose just the Five Days notebook folder.');
+ if(selected.length>300||selected.reduce((s,[,f])=>s+f.size,0)>4000000)throw Error('Choose just the Five Days folder.');
  const incoming=Object.fromEntries(await Promise.all(selected.map(async([p,f])=>[p,(await f.text()).replace(/\r\n/g,'\n')])));
- parseVault(incoming);if(!own(incoming,journalFile))incoming[journalFile]=seed[journalFile];const missing=Object.keys(defaults()).filter(k=>!own(incoming,k));if(missing.length)throw Error('Choose a complete exported notebook. Missing '+missing[0]);
- if(!confirm('Replace the current menu and entries with this notebook? Export first to keep a copy.'))return;
- const before=files;useVault(incoming);localSave();if(disk&&!diskConflict)for(const [p,c] of Object.entries(files))if(before[p]!==c)queueWrite(p,c);render();notify('Notebook imported.')
+ parseVault(incoming);if(!own(incoming,journalFile))incoming[journalFile]=seed[journalFile];const missing=Object.keys(defaults()).filter(k=>!own(incoming,k));if(missing.length)throw Error('That folder is not complete. Missing '+missing[0]);
+ const entries=journal.hasEntriesIn(incoming[journalFile]);
+ if(!confirm('Replace your meals, shopping list'+(entries?' and journal':'')+' with this download?'))return;
+ if(entries)journal.restore(incoming[journalFile]);incoming[journalFile]=seed[journalFile]; // the journal has its own storage
+ const before=files;useVault(incoming);localSave();if(disk&&!diskConflict)for(const [p,c] of Object.entries(files))if(before[p]!==c)queueWrite(p,c);render();notify('Your download is back.')
  }catch(err){notify(err.message)}
 }
 document.addEventListener('click',e=>{
@@ -269,7 +267,6 @@ document.addEventListener('click',e=>{
  if(ds.clearportion!==undefined){const l=food(day);l.portions[+ds.clearportion]=0;dialog.close();setLog(day,l);return}
  if(ds.broth!==undefined){const l=food(day),i=l.extra.findIndex(x=>x.label===broth.label);if(i<0)l.extra.push({label:broth.label,kcal:brothKcal()});else l.extra.splice(i,1);setLog(day,l);return}
  if(ds.remove!==undefined){const l=food(day);l.extra.splice(+ds.remove,1);setLog(day,l);return}
- if(ds.openjournal){if(window.fiveVault){window.fiveVault.openJournal(ds.openjournal).catch(()=>notify('Could not open the journal. Open Seven-Day-Fasting-Journal.md in your vault.'))}else{const vaultName=localStorage.getItem('five-days-obsidian-vault');if(!vaultName){notify('Enter your vault name on the Journal tab first.');location.hash='#journal';return}location.href='obsidian://open?vault='+encodeURIComponent(vaultName)+'&file='+encodeURIComponent(journalNote+'#'+ds.openjournal)}return}
  switch(ds.action){
  case 'extra':showExtra();break;
  case 'batch':openBatch();break;
@@ -280,16 +277,14 @@ document.addEventListener('click',e=>{
  case 'shopping':location.hash='#shopping';break;
  case 'journal':location.hash='#journal'+(canRate()?'/'+(ds.moment||'evening'):'');break;
  case 'oats':saveSession({'Breakfast set out':eventText(files['Session.md']||'','Breakfast set out')?'':'yes'});render();break;
- case 'end':e.preventDefault();if(confirm('End the countdown now? All entries will stay in the notebook.')){saveSession({Start:new Date(clockState().start).toISOString(),Ended:new Date().toISOString()});followClock=true;picked=null;dialog.close();render()}break;
+ case 'end':e.preventDefault();if(confirm('End the countdown now? Your entries stay.')){saveSession({Start:new Date(clockState().start).toISOString(),Ended:new Date().toISOString()});followClock=true;picked=null;dialog.close();render()}break;
  case 'export':if(window.fiveVault){window.fiveVault.backup().then(()=>notify('Saved to Exports in your vault.')).catch(()=>notify('Could not save the backup.'))}else download(zip(exportMap()),'Five-Days-Notebook.zip');break;
- case 'downloadTemplate':download(new Blob([window.FIVE_DAYS_SEED[journalFile]],{type:'text/markdown;charset=utf-8'}),journalFile);break;
  }
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.prep!==undefined){let i=0;const raw=files['Batch prep.md'].replace(/^- \[[ x]\] /gm,m=>i++===Number(t.dataset.prep)?(t.checked?'- [x] ':'- [ ] '):m);saveFile('Batch prep.md',raw);return}
  if(t.form?.id==='extraForm')updateExtra(t.form);
  if(t.dataset.shop){const checked=checkedSet();if(t.checked)checked.add(t.dataset.shop);else checked.delete(t.dataset.shop);saveFile('Shopping.md',shoppingMd(checked));render()}
- if(t.id==='vaultName'){localStorage.setItem('five-days-obsidian-vault',t.value.trim());return}
  if(t.id==='shopday'){shoppingDay=+t.value;render()}if(t.id==='bought'){showBought=t.checked;render()}
  if(t.id==='type'){typeFilter=t.value;document.querySelector('#recipeGrid').innerHTML=recipeGrid()}
  if(t.id==='import'){importFiles(t.files);t.value=''}
@@ -302,8 +297,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(!['timerForm','extraF
  dialog.close();render();
 });
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
-window.addEventListener('storage',e=>{if(!disk&&e.key===storeKey&&e.newValue){try{useVault({...seed,...JSON.parse(e.newValue)});render()}catch{notify('Reload to read the latest notebook changes.')}}});
+window.addEventListener('hashchange',()=>{openRoute();render();window.scrollTo(0,0)});
+window.addEventListener('storage',e=>{if(!disk&&e.key===storeKey&&e.newValue){try{useVault({...seed,...JSON.parse(e.newValue)});render()}catch{notify('Reload to see your latest changes.')}}});
 // Coming back after a while usually means the next meal, so stop resting.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(Date.now()-hiddenAt>20*60000){resting=false;picked=null;if(page==='today')render()}});
 let lastClock='';
@@ -321,9 +316,9 @@ async function init(){try{
  useVault({...seedData});const initial=defaults();seed={...initial,...seedData};useVault({...seed});seed['Shopping.md']=shoppingMd(new Set());
  if(snapshot?.mode==='disk'){disk=true;lastDisk={...snapshot.files};useVault({...seed,...snapshot.files});for(const [p,c] of Object.entries(seed))if(!own(lastDisk,p))queueWrite(p,c)}
  else{let diff={};try{diff=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{storageIssue=true}
-  // A saved checklist from an earlier menu would hide the new cooking amounts. Imported notebooks keep theirs.
+  // A saved checklist from an earlier menu would hide the new cooking amounts. Imported downloads keep theirs.
   const batch=diff['Batch prep.md'];if(batch&&!diff['Plan.md']&&batch.replace(/^- \[x\] /gm,'- [ ] ')!==seed['Batch prep.md'])delete diff['Batch prep.md'];
   useVault({...seed,...diff})}
- day=clockState().d;render();tick();setInterval(tick,1000)
- }catch(err){root.innerHTML='<h1>Notebook could not open</h1><p>'+esc(err.message)+'</p>'}}
+ day=clockState().d;openRoute();render();tick();setInterval(tick,1000)
+ }catch(err){root.innerHTML='<h1>The app could not open</h1><p>'+esc(err.message)+'</p>'}}
 init();
