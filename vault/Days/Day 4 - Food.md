@@ -2,12 +2,12 @@
 
 [[Plan]] · [[Seven-Day-Fasting-Journal#Day 4]]
 
-Planned: 733 kcal
+Planned: 725 kcal
 Logged: 0 kcal
 
 | Meal | Recipe | Servings eaten | Logged kcal |
 | --- | --- | --- | --- |
-| Breakfast | [[Blueberry walnut oats]] | 0 | 0 |
+| Breakfast | [[Berry walnut oats]] · blueberry | 0 | 0 |
 | Lunch | [[Glow carrot and ginger soup]] | 0 | 0 |
 | Snack | [[Tamari almonds and cocoa date]] | 0 | 0 |
 | Dinner | [[Lemony zucchini, pea and tofu soup]] | 0 | 0 |

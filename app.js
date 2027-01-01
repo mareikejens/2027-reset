@@ -21,12 +21,16 @@ function parseVault(f){
   if(!f['Plan.md']||!f['Pantry.md'])throw Error('Choose a Five Days folder containing Plan.md and Pantry.md.');
   const p=Object.create(null),r=Object.create(null);
   for(const [name,group,kcal] of rows(f['Pantry.md'])){if(!name||!group||!kcal||!(Number(kcal)>=0)||!Number.isFinite(+kcal)||own(p,name))throw Error('Check the Pantry.md table.');p[name]={group,kcal:+kcal}}
+  // A recipe with a Berries section stands for several menu names that differ in one ingredient only.
+  const variants=Object.create(null);
+  for(const [path,raw] of Object.entries(f))if(path.startsWith('Recipes/'))for(const l of section(raw,'Berries').split('\n')){const m=l.match(/^- (.+?): ([\d.]+ g .+)$/);if(m)variants[m[1]]={file:path.slice(8,-3),line:'- '+m[2]}}
   const schedule=rows(f['Plan.md']).map((row,i)=>{
     if(+row[0]!==i+1||row.length!==7)throw Error('Plan.md needs five days and six slots per day.');
     return row.slice(1).map(name=>{
       if(own(r,name))return name;
-      const raw=f['Recipes/'+name+'.md'];if(!raw)throw Error('Missing recipe: '+name);
-      const ingredients=section(raw,'Ingredients').split('\n').map(l=>{
+      const variant=own(variants,name)?variants[name]:null,file=variant?variant.file:name;
+      const raw=f['Recipes/'+file+'.md'];if(!raw)throw Error('Missing recipe: '+name);
+      const ingredients=[...(variant?[variant.line]:[]),...section(raw,'Ingredients').split('\n')].map(l=>{
         const almond=l.match(/^- About (\d+) whole almonds <!-- weight: ([\d.]+) g -->$/);
         if(almond&&own(p,'Almonds')&&Number(almond[2])>0)return {g:Number(almond[2]),name:'Almonds'};
         const m=l.match(/^- ([\d.]+) g (.+)$/);if(!m||!(+m[1]>0)||!own(p,m[2]))throw Error('Check ingredient in '+name+': '+l);
@@ -34,7 +38,7 @@ function parseVault(f){
       });
       const method=section(raw,'Method').split('\n').filter(Boolean).map(l=>l.replace(/^\d+\.\s*/,''));
       if(!method[0])throw Error('Missing method in '+name);
-      r[name]={ingredients,method,kcal:ingredients.reduce((sum,x)=>sum+x.g*p[x.name].kcal/100,0)};return name;
+      r[name]={file,ingredients,method,kcal:ingredients.reduce((sum,x)=>sum+x.g*p[x.name].kcal/100,0)};return name;
     })
   });
   if(schedule.length!==5)throw Error('The menu needs exactly five days.');
@@ -50,8 +54,9 @@ function defaults(){
  }
  return out;
 }
+const mealLink=name=>{const file=recipes[name].file;return '[['+file+']]'+(file===name?'':' · '+name.split(' ')[0].toLowerCase())};
 function foodMd(d,log){
- const lines=slots.map((s,i)=>'| '+s+' | '+(plan[d-1]?.[i]?'[['+plan[d-1][i]+']]':'')+' | '+log.portions[i]+' | '+round(recipes[plan[d-1][i]].kcal*log.portions[i])+' |');
+ const lines=slots.map((s,i)=>'| '+s+' | '+(plan[d-1]?.[i]?mealLink(plan[d-1][i]):'')+' | '+log.portions[i]+' | '+round(recipes[plan[d-1][i]].kcal*log.portions[i])+' |');
  const total=log.portions.reduce((sum,n,i)=>sum+round(n*recipes[plan[d-1][i]].kcal),0)+log.extra.reduce((sum,x)=>sum+x.kcal,0);
  return '# Day '+d+' · Food log\n\n[[Plan]] · [[Seven-Day-Fasting-Journal#Day '+d+']]\n\nPlanned: '+round(planned(d))+' kcal\nLogged: '+round(total)+' kcal\n\n| Meal | Recipe | Servings eaten | Logged kcal |\n| --- | --- | --- | --- |\n'+lines.join('\n')+'\n\n## Other food and drinks\n\n'+log.extra.map(x=>'- '+x.kcal+' kcal — '+x.label).join('\n')+'\n';
 }
@@ -187,7 +192,10 @@ function openPhase(n){
  openModal('<div class="recipeBody"><h2>'+esc(title)+'</h2>'+lines.filter(Boolean).map(l=>l.startsWith('- ')?'<p class="line">'+esc(l.slice(2))+'</p>':'<p class="sub">'+esc(l)+'</p>').join('')+'<details><summary>Extra groceries</summary><p>'+esc(section(raw,'Extra groceries for these three days'))+'</p></details>'+((n===6||n===7)?'<p class="hint">'+esc(section(raw,'Notes').split('\n')[0])+'</p>':'')+'</div>');
 }
 function titles(title,sub){return '<div class="sectionTitle"><h1>'+title+'</h1><p class="sub">'+sub+'</p></div>'}
-function recipeGrid(){return Object.entries(recipes).filter(([n])=>n.toLowerCase().includes(filter.toLowerCase())&&(typeFilter==='All'||plan.some(row=>row[slots.indexOf(typeFilter)]===n))).map(([n,r])=>'<button class="recipeTile" data-recipe="'+attr(n)+'"><span class="slot">'+slots[plan.find(row=>row.includes(n)).indexOf(n)]+'</span><h3>'+esc(n)+'</h3><span class="hint">'+round(r.kcal)+' kcal · '+r.ingredients.length+' ingredient'+(r.ingredients.length===1?'':'s')+'</span></button>').join('')||'<p class="empty">No matching recipes.</p>'}
+// Names that share one recipe file, such as the raspberry and blueberry oats.
+const siblings=name=>Object.keys(recipes).filter(n=>recipes[n].file===recipes[name].file);
+const kcalRange=names=>{const k=names.map(n=>round(recipes[n].kcal)),a=Math.min(...k),b=Math.max(...k);return a===b?a:a+'–'+b};
+function recipeGrid(){return Object.entries(recipes).filter(([n,r])=>siblings(n)[0]===n&&[r.file,...siblings(n)].some(x=>x.toLowerCase().includes(filter.toLowerCase()))&&(typeFilter==='All'||plan.some(row=>row[slots.indexOf(typeFilter)]===n))).map(([n,r])=>'<button class="recipeTile" data-recipe="'+attr(n)+'"><span class="slot">'+slots[plan.find(row=>row.includes(n)).indexOf(n)]+'</span><h3>'+esc(r.file)+'</h3><span class="hint">'+kcalRange(siblings(n))+' kcal · '+r.ingredients.length+' ingredient'+(r.ingredients.length===1?'':'s')+'</span></button>').join('')||'<p class="empty">No matching recipes.</p>'}
 function recipePage(){return titles('Recipe book','Plant-based recipes for one, with weighed ingredients and step-by-step methods.')+'<section class="card prepLink"><div><h3>Two cooking sessions</h3><p class="hint">Day 1 · two portions each of carrot–ginger, tomato–pepper and lemony zucchini. Day 4 · two carrot–ginger, one tomato–pepper and one lemony zucchini.</p></div>'+btn('batch','Batch-prep checklist')+'</section><div class="filters"><input id="search" aria-label="Search recipes" placeholder="Search recipes" value="'+attr(filter)+'"><select id="type" aria-label="Meal type">'+['All',...slots].map(s=>'<option '+(s===typeFilter?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div id="recipeGrid" class="pageGrid">'+recipeGrid()+'</div>'}
 function shopping(){const totals=allShopping(shoppingDay),checked=checkedSet(),groups=new Map();for(const [name,g] of [...totals].sort(([a],[b])=>a.localeCompare(b))){if(!showBought&&checked.has(name))continue;const group=pantry[name].group;if(!groups.has(group))groups.set(group,[]);groups.get(group).push([name,g])}return titles('Shopping list','Combined edible weights for one person. Check off what you already have.')+'<div class="filters"><select id="shopday" aria-label="Shopping period">'+[0,1,2,3,4,5].map(d=>'<option value="'+d+'" '+(d===shoppingDay?'selected':'')+'>'+(d?'Day '+d:'All five days')+'</option>').join('')+'</select><label><input type="checkbox" id="bought" '+(showBought?'checked':'')+'> Show checked</label><span class="hint">'+[...totals.keys()].filter(n=>checked.has(n)).length+' / '+totals.size+' checked</span></div><div class="pageGrid">'+([...groups].sort(([a],[b])=>a.localeCompare(b)).map(([group,items])=>'<section class="card"><h3>'+esc(group)+'</h3>'+items.map(([n,g])=>'<label class="checkrow"><input type="checkbox" data-shop="'+attr(n)+'" '+(checked.has(n)?'checked':'')+'><span class="itemName">'+esc(n)+(n==='Brewed black coffee'?' (prepared)':'')+'</span><span class="quantity">'+shoppingQuantity(n,g,shoppingDay)+'</span></label>').join('')+'</section>').join('')||'<p>Everything is checked for this period.</p>')+'</div>'}
 const journalFile='Seven-Day-Fasting-Journal.md';
@@ -209,11 +217,22 @@ function recipeBatch(name,r,firstDay,lastDay){
 }
 function showRecipe(name){
  const r=recipes[name];if(!r)return;
+ if(siblings(name).length>1){showBerryRecipe(name);return}
  const fresh=name==='Morning black coffee';
  const batches=fresh?'':recipeBatch(name,r,1,3)+recipeBatch(name,r,4,5);
  const one='<ul>'+r.ingredients.map(x=>'<li>'+displayIngredient(x)+'</li>').join('')+'</ul>';
  const method=r.method.map(x=>'<li>'+esc(batches?x.replace(/\b\d+ ml water\b/g,'the water listed for your batch'):x)+'</li>').join('');
  openModal('<div class="recipeBody"><span class="kicker">Recipe book</span><h2>'+esc(name)+'</h2><div class="stats"><span>1 portion ≈ '+round(r.kcal)+' kcal</span></div>'+(batches?'<p class="sub">The quantities below cover every planned portion, split across your two prep days.</p><h3>Make all planned portions</h3>'+batches+'<details class="singleServing"><summary>Amounts for one portion</summary>'+one+'</details>':'<h3>Ingredients for one portion</h3>'+one)+'<h3>Method</h3><ol>'+method+'</ol></div>')
+}
+// Dry jars keep all week, so they are filled once. Milk and berries are added to one jar at a time.
+function showBerryRecipe(name){
+ const names=siblings(name),r=recipes[name],jars=plan.flat().filter(n=>names.includes(n)).length,milk=r.ingredients.find(x=>x.name.includes('milk'));
+ const dry=r.ingredients.slice(1).filter(x=>x!==milk),item=x=>'<li>'+displayIngredient(x)+'</li>',daysOf=n=>plan.map((row,i)=>row.includes(n)?i+1:0).filter(Boolean);
+ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+ openModal('<div class="recipeBody"><span class="kicker">Recipe book</span><h2>'+esc(r.file)+'</h2><div class="stats"><span>1 portion ≈ '+kcalRange(names)+' kcal</span></div>'
+  +'<section class="recipeBatch"><h4>Once <span>· fill '+jars+' dry jars</span></h4><ul>'+dry.map(x=>item({name:x.name,g:x.g*jars})).join('')+'</ul><p class="hint">Per jar: '+dry.map(displayIngredient).join(' and ')+'.</p></section>'
+  +'<section class="recipeBatch"><h4>Each day <span>· finish one jar</span></h4><ul>'+item(milk)+names.map(n=>'<li>'+displayIngredient(recipes[n].ingredients[0])+' on days '+list(daysOf(n))+'</li>').join('')+'</ul></section>'
+  +'<h3>Method</h3><ol>'+r.method.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>');
 }
 function openBatch(){
  const raw=files['Batch prep.md']||'';let i=0;

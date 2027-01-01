@@ -34,19 +34,10 @@ Two cooking sessions for one person, with three small soup pots in each session.
 - 30 g Lemon juice
 - 2 g Dried dill
 
-### Raspberry walnut oats × 2
+### Berry walnut oats × 5, dry jars for the whole week
 
-- 120 g Raspberries
-- 44 g Rolled oats
-- 24 g Walnuts
-- 160 g Unsweetened almond milk
-
-### Blueberry walnut oats × 1
-
-- 50 g Blueberries
-- 24 g Rolled oats
-- 12 g Walnuts
-- 80 g Unsweetened almond milk
+- 110 g Rolled oats
+- 60 g Walnuts
 
 ### Tamari almond and date plate × 2
 
@@ -73,7 +64,7 @@ Two cooking sessions for one person, with three small soup pots in each session.
 - [ ] Cook [[Tomato and red pepper soup]] in a second pot using the batch quantities above and 320 ml water to start. Divide evenly into 2 portions.
 - [ ] Cook [[Lemony zucchini, pea and tofu soup]] in a third pot using the batch quantities above and 440 ml water to start. Divide evenly into 2 portions.
 - [ ] Divide into shallow covered containers and refrigerate within two hours at 4 °C or colder. Use these day 1 portions by day 3. Reheat only your serving to 74 °C throughout.
-- [ ] Measure the dry breakfast jars. Add milk to one jar the night before or on the morning you eat it. Add fruit at serving.
+- [ ] Fill five dry jars for [[Berry walnut oats]] with 22 g oats and 12 g walnuts each. Do this on the evening of day 0, so the first jar is ready for breakfast. Add 80 g almond milk to one jar the night before or on the morning you eat it, and the berries when you serve it.
 - [ ] Toast this batch of tamari nuts and pack the snacks. Set aside one spice portion for each golden milk.
 
 ## Day 4 · four soup portions
@@ -108,20 +99,6 @@ Two cooking sessions for one person, with three small soup pots in each session.
 - 15 g Lemon juice
 - 1 g Dried dill
 
-### Raspberry walnut oats × 1
-
-- 60 g Raspberries
-- 22 g Rolled oats
-- 12 g Walnuts
-- 80 g Unsweetened almond milk
-
-### Blueberry walnut oats × 1
-
-- 50 g Blueberries
-- 24 g Rolled oats
-- 12 g Walnuts
-- 80 g Unsweetened almond milk
-
 ### Tamari almond and date plate × 1
 
 - 6 g Pumpkin seeds
@@ -147,7 +124,6 @@ Two cooking sessions for one person, with three small soup pots in each session.
 - [ ] Cook [[Tomato and red pepper soup]] in a second pot using the batch quantities above and 160 ml water to start. This is one portion.
 - [ ] Cook [[Lemony zucchini, pea and tofu soup]] in a third pot using the batch quantities above and 220 ml water to start. This is one portion.
 - [ ] Divide into shallow covered containers and refrigerate within two hours at 4 °C or colder. Use these day 4 portions by day 5. Reheat only your serving to 74 °C throughout.
-- [ ] Measure the dry breakfast jars. Add milk to one jar the night before or on the morning you eat it. Add fruit at serving.
 - [ ] Toast this batch of tamari nuts and pack the snacks. Set aside one spice portion for each golden milk.
 
 [FoodSafety.gov · Cold food storage chart](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts)
