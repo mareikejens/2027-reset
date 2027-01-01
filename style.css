@@ -225,8 +225,8 @@ nav svg{display:none}
  nav{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  main{padding-bottom:112px}
  .onToday main{padding-bottom:90px}
- /* 56px more stay free for the check-in link, so the circle keeps its size all day. */
- body{--bar:146px}
+ /* 90px for the bar, and some air above it. */
+ body{--bar:110px}
 }
 .about{color:var(--muted);font-size:max(12.5px,.88em);white-space:nowrap}
 .itemName .about{display:block;margin-top:2px;text-decoration:none}
