@@ -34,16 +34,19 @@ const moments=(()=>{
  }
 
  // Breathing. Hold the circle to start, let go to stop. A short tap still opens the week.
+ // Four painted circles fill the ring from the inside on the in-breath and empty from the outside on the out-breath.
+ for(const i of [1,2,3,4])new Image().src='today/breath-'+i+'.webp';
  const holdMs=350,settleMs=700,inMs=4000,outMs=6000;
  let held=null,timer=0,breathing=false,ignoreClick=false;
  function step(circle,word,scale,ms,next){
   circle.style.setProperty('--breath',scale);circle.style.setProperty('--pace',ms+'ms');
-  if(word)circle.querySelector('.breathWord').textContent=word;
+  if(word)circle.querySelector('.breathWord:not(.leaving)').textContent=word;
+  circle.querySelector('.bloom:not(.leaving)').classList.toggle('full',word==='Breathe in');
   timer=setTimeout(next,ms);
  }
  function start(circle){
   breathing=true;ignoreClick=true;
-  circle.insertAdjacentHTML('beforeend','<span class="breathWord" aria-hidden="true"></span>');
+  circle.insertAdjacentHTML('beforeend','<span class="bloom" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="breathWord" aria-hidden="true"></span>');
   document.body.classList.add('breathing');
   const breatheIn=()=>step(circle,'Breathe in',1.06,inMs,breatheOut),breatheOut=()=>step(circle,'Breathe out',.88,outMs,breatheIn);
   step(circle,'',.88,settleMs,breatheIn);
@@ -53,7 +56,8 @@ const moments=(()=>{
   if(!breathing)return;
   breathing=false;document.body.classList.remove('breathing');
   circle.style.setProperty('--breath',1);circle.style.setProperty('--pace','800ms');
-  const word=circle.querySelector('.breathWord');word.classList.add('leaving');setTimeout(()=>word.remove(),400);
+  // Removed once faded. A new hold within that time adds its own.
+  circle.querySelectorAll('.bloom,.breathWord').forEach(x=>{x.classList.add('leaving');setTimeout(()=>x.remove(),400)});
   // The click that follows letting go must not open the week.
   setTimeout(()=>ignoreClick=false,350);
  }
