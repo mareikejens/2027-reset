@@ -341,3 +341,5 @@ async function init(){try{
  day=clockState().d;openRoute();render();tick();setInterval(tick,1000)
  }catch(err){root.innerHTML='<h1>The app could not open</h1><p>'+esc(err.message)+'</p>'}}
 init();
+// Fetched early so the circle doesn't appear late when the screen turns dark.
+new Image().src='today/ring-light.webp';

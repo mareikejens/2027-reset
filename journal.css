@@ -17,7 +17,7 @@
 .evening .journal textarea{background:#4a1a34;border-color:#8a5a72;color:#fbe9df}
 .journal textarea:focus-visible{outline:3px solid #c78b49;outline-offset:2px}
 .sunday{margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#f6dfc6;color:#34252f;white-space:pre-wrap;overflow-wrap:anywhere}
-.sunday b{display:block;font-size:.88rem}
+.sunday b{display:block;font-size:max(12.5px,.88rem)}
 .journal .bowl{display:grid;place-items:center;border:1px solid var(--rule);background:#fff;color:var(--tap)}
 .evening .journal .bowl{background:#6e3853;border-color:transparent}
 .journal .bowl>svg{width:24px;height:24px;stroke-width:1.8}
