@@ -2,6 +2,8 @@
 const root=document.querySelector('#main'), dialog=document.querySelector('#dialog');
 const slots=['Breakfast','Lunch','Snack','Dinner','Golden milk','Black coffee'];
 const order=[5,0,1,2,3,4];
+// An optional cup each day, logged as an extra, so it never counts as a meal. To take it off the shopping list, set onShoppingList to false.
+const broth={name:'Vegetable broth powder (Gemüsebrühe)',label:'Vegetable broth · 1 cup',g:4,onShoppingList:true};
 const dayNames=['one','two','three','four','five'], storeKey='five-days-markdown-v1';
 const dayPath=(day,type)=>'Days/Day '+day+' - '+type+'.md';
 let files={}, seed={}, recipes={}, pantry={}, plan=[], day=1, page='', followClock=true;
@@ -54,7 +56,7 @@ function foodMd(d,log){
  return '# Day '+d+' · Food log\n\n[[Plan]] · [[Seven-Day-Fasting-Journal#Day '+d+']]\n\nPlanned: '+round(planned(d))+' kcal\nLogged: '+round(total)+' kcal\n\n| Meal | Recipe | Servings eaten | Logged kcal |\n| --- | --- | --- | --- |\n'+lines.join('\n')+'\n\n## Other food and drinks\n\n'+log.extra.map(x=>'- '+x.kcal+' kcal — '+x.label).join('\n')+'\n';
 }
 function food(d){const raw=files[dayPath(d,'Food')]||'';const rr=rows(raw);return {portions:slots.map((_,i)=>Math.max(0,Number(rr[i]?.[2])||0)),extra:raw.split('\n').map(l=>l.match(/^- ([\d.]+) kcal — (.+)$/)).filter(Boolean).map(m=>({kcal:Number(m[1]),label:m[2]}))}}
-function allShopping(d=0){const totals=new Map();for(const dayPlan of d?[plan[d-1]]:plan)for(const name of dayPlan)for(const x of recipes[name].ingredients)totals.set(x.name,(totals.get(x.name)||0)+x.g);return totals}
+function allShopping(d=0){const totals=new Map();for(const dayPlan of d?[plan[d-1]]:plan)for(const name of dayPlan)for(const x of recipes[name].ingredients)totals.set(x.name,(totals.get(x.name)||0)+x.g);if(broth.onShoppingList&&own(pantry,broth.name))totals.set(broth.name,broth.g*(d?1:plan.length));return totals}
 function shoppingQuantity(n,g,d=0){if(n!=='Almonds')return quantity(n,g);const days=d?[plan[d-1]]:plan;const count=days.flat().flatMap(name=>recipes[name].ingredients).filter(x=>x.name===n).reduce((total,x)=>total+almondCount(x.g),0);return '≈ '+count+' whole almonds'}
 function checkedSet(){return new Set((files['Shopping.md']||'').split('\n').map(l=>l.match(/^- \[x\] (.+?) — /i)?.[1]).filter(Boolean))}
 function shoppingMd(checked){return '# Shopping list\n\nFive days · one person · edible weights\n\n'+[...allShopping()].sort(([a],[b])=>a.localeCompare(b)).map(([name,g])=>'- ['+(checked.has(name)?'x':' ')+'] '+name+' — '+shoppingQuantity(name,g)).join('\n')+'\n'}
@@ -161,12 +163,14 @@ function moment(n,c){
  const done=mealsDone(n),before=mealsBefore(n),allDone=done===5,finished=mealsBefore(6)===25;
  return {before,total:before+done,evening:n===programDay()&&allDone&&!finished&&picked===null,core:{top:'Day',big:n,sub:finished&&n===5?'25 of 25 meals':allDone?'All meals done':n===programDay()?clockLine(c):done+' of 5 meals',live:!allDone&&n===programDay()},body:mealMoment(n)};
 }
+const brothKcal=()=>round(broth.g*pantry[broth.name].kcal/100);
+function brothRow(n,l){return own(pantry,broth.name)&&n<=programDay()?taskRow('Vegetable broth','optional · '+brothKcal()+' kcal','data-broth',l.extra.some(x=>x.label===broth.label)):''}
 function longDate(n){const d=new Date(startTime());d.setDate(d.getDate()+n-1);return d}
 function today(){
  const n=shownDay(),c=clockState(),m=moment(n,c),l=food(day),fasting=n>=1&&n<=5;
  document.body.classList.toggle('evening',!!m.evening);
  return '<div class="today"><p class="date">'+(m.date||longDate(n)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','')+'</p>'+circle(m.before,m.total,m.core,m.evening)+'<div class="moment">'+m.body+(!followClock?btn('now','Back to today','textLink'):fasting&&picked!==null&&mealsDone(n)===5?btn('now','Done','textLink'):'')+'</div><section class="more" aria-label="More for this day">'
-  +(fasting?'<div class="moreRow"><span>Food on Day '+n+'</span><small>'+round(actual(n))+' of '+round(planned(n))+' kcal</small></div>'+l.extra.map((x,i)=>'<div class="moreRow"><span>'+esc(x.label)+'</span><small>'+x.kcal+' kcal</small><button class="plain small" data-remove="'+i+'" aria-label="Remove '+attr(x.label)+'">Remove</button></div>').join('')+taskRow('Add an extra ingredient','','data-action="extra"'):'')
+  +(fasting?'<div class="moreRow"><span>Food on Day '+n+'</span><small>'+round(actual(n))+' of '+round(planned(n))+' kcal</small></div>'+brothRow(n,l)+l.extra.map((x,i)=>x.label===broth.label?'':'<div class="moreRow"><span>'+esc(x.label)+'</span><small>'+x.kcal+' kcal</small><button class="plain small" data-remove="'+i+'" aria-label="Remove '+attr(x.label)+'">Remove</button></div>').join('')+taskRow('Add an extra ingredient','','data-action="extra"'):'')
   +(n===programDay()&&fasting&&mealsDone(n)===5&&picked===null?taskRow('Change today’s meals','','data-pick="3"'):'')
   +taskRow('Cooking plan','','data-action="batch"')+taskRow('Prep day','','data-action="prep0"')+(n===6?taskRow('Adding food back','','data-action="prep6"'):'')
   +'</section><section class="card journalCard"><span class="kicker">Reflection</span><h3>Seven-day journal</h3><p class="sub">Write in Obsidian.</p>'+journalButton(fasting?day:n<=0?0:'Day after')+'</section></div>';
@@ -263,6 +267,7 @@ document.addEventListener('click',e=>{
  if(ds.recipe){showRecipe(ds.recipe);return}
  if(ds.portion!==undefined){showPortion(+ds.portion);return}
  if(ds.clearportion!==undefined){const l=food(day);l.portions[+ds.clearportion]=0;dialog.close();setLog(day,l);return}
+ if(ds.broth!==undefined){const l=food(day),i=l.extra.findIndex(x=>x.label===broth.label);if(i<0)l.extra.push({label:broth.label,kcal:brothKcal()});else l.extra.splice(i,1);setLog(day,l);return}
  if(ds.remove!==undefined){const l=food(day);l.extra.splice(+ds.remove,1);setLog(day,l);return}
  if(ds.openjournal){if(window.fiveVault){window.fiveVault.openJournal(ds.openjournal).catch(()=>notify('Could not open the journal. Open Seven-Day-Fasting-Journal.md in your vault.'))}else{const vaultName=localStorage.getItem('five-days-obsidian-vault');if(!vaultName){notify('Enter your vault name on the Journal tab first.');location.hash='#journal';return}location.href='obsidian://open?vault='+encodeURIComponent(vaultName)+'&file='+encodeURIComponent(journalNote+'#'+ds.openjournal)}return}
  switch(ds.action){
