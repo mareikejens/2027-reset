@@ -36,7 +36,6 @@ h4{font-size:1rem;font-weight:700}
 .card,.recipeTile{border:1px solid var(--line);border-radius:17px;background:#fff;padding:22px;box-shadow:0 3px 15px #47253408}
 .checkrow input{width:23px;height:23px;accent-color:var(--plum);cursor:pointer}
 .plain{background:transparent;border:0;min-height:auto;padding:5px;color:var(--plum);text-decoration:underline}
-.journalCard{background:#fcf6f7}
 .sectionTitle{margin-bottom:27px}
 .sectionTitle .sub{margin-bottom:0}
 .pageGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -122,6 +121,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 /* Today. --s scales the drawing to phones narrower than the 390px it was designed for. */
 @font-face{font-family:Fraunces;src:url(today/fraunces-latin-400-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
 body{--s:min(1px,100vw/390);--ground:#fdf5ec;--head:#4d1734;--soft:#6f6469;--rule:#eadfdc;--edge:#bfa3af;--tap:#692446}
+/* Dialogs stay white in the evening, so they keep the daytime text colours. */
+body.evening dialog{--ink:#34252f;--head:#4d1734;--soft:#6f6469;--tap:#692446}
 body.evening{--ground:#3a1127;--head:#fbe9df;--soft:#dcbfcb;--rule:#5c2b43;--edge:#a67a8f;--tap:#f2a660;--ink:#fbe9df;background:#3a1127;color:#fbe9df}
 body.onToday:not(.evening){background:radial-gradient(95% 440px at 50% 262px,#fffaf3 0%,#fdf5ec 64%,#faefe3 100%) #faefe3}
 nav svg,.today svg,.week svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -183,8 +184,6 @@ nav svg{display:none}
 .rate button[aria-pressed=true]{background:#f2a660;border-color:#f2a660;color:#3a1127}
 .more{margin:34px 0 22px;border-bottom:1px solid var(--rule)}
 .more .plain{color:var(--tap)}
-.evening .journalCard{background:#4a1c35;border-color:#5c2b43}
-.evening .journalCard .kicker,.evening .journalCard .sub{color:#dcbfcb}
 .week{margin-top:14px}
 .week button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 10px;border:0;border-radius:12px;background:none;box-shadow:none;text-align:left;font-weight:500;color:var(--ink)}
 .week button[aria-current]{background:var(--rose);font-weight:700}
