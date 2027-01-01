@@ -1,0 +1,21 @@
+/* Marks that coffee and soup leave on Today. They lie behind everything and ignore touches. */
+.today{position:relative;isolation:isolate}
+.today .marks{position:absolute;z-index:-1;left:-24px;top:0;width:calc(100% + 48px);pointer-events:none;overflow:hidden;height:auto}
+.marks g{stroke-width:0;opacity:.5}
+.marks .soft{fill:none;stroke-width:3;opacity:.18}
+.marks .drop{fill-opacity:.62;stroke-width:1}
+.evening .marks g{opacity:.55;filter:brightness(1.35)}
+.marks .new{animation:mark 1.4s ease-out both}
+@keyframes mark{from{opacity:0}}
+/* Breathing: hold the circle. */
+.today .circle{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.today .circle:active{transform:none}
+.today .circle img{pointer-events:none}
+.today .brush{transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out!important}
+.today .core,.today>:not(.circle),.onToday nav a{transition:opacity .6s}
+.breathing .today .core{opacity:0}
+.breathing .today>:not(.circle),.breathing nav a{opacity:.12}
+.breathing .today .trace{opacity:.35}
+.breathWord{position:absolute;inset:0;display:grid;place-items:center;font:400 calc(24*var(--s))/1 var(--serif);letter-spacing:-.02em;color:var(--head);animation:mark .5s both}
+.breathWord.leaving{opacity:0;animation:none;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){.today .brush{transform:none}.marks .new{animation:none}}
