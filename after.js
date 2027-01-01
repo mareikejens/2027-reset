@@ -29,9 +29,9 @@ let paint=null;
 const flat=new Image(),loaded=new Promise(done=>{flat.onload=()=>{const c=sheet(flat.width,flat.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(flat,0,0);paint=x.getImageData(0,0,c.width,c.height);done()};flat.onerror=done});
 flat.src='today/stroke.webp';
 // Day d (0 to 4) as two square layers: the first lap, and the end that runs over the beginning.
-// Energy makes the stroke wider, clarity makes it smoother.
+// Energy makes the stroke wider, clarity makes it smoother. On its outer side the brush picks up the paint of the day before, so the colours run into each other.
 function layers(d,s,size){
- const u=size/390,half=9+s.energy*1.5,dry=.46-s.clear*.075,[ox,oy]=offset(d),cx=size/2+ox*u,cy=size/2+oy*u,rgb=[1,3,5].map(i=>parseInt(paints[d].slice(i,i+2),16));
+ const u=size/390,half=9+s.energy*1.5,dry=.46-s.clear*.075,[ox,oy]=offset(d),cx=size/2+ox*u,cy=size/2+oy*u,colour=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),rgb=colour(paints[d]),last=colour(paints[Math.max(0,d-1)]);
  const rows=44,cells=420,grain=new Float32Array((rows+1)*(cells+1));
  for(let r=0;r<=rows;r++)for(let c=0;c<=cells;c++)grain[r*(cells+1)+c]=noise(d,r,c/(9+hash(d,r,5)*14));
  const out=[sheet(size,size),sheet(size,size)],pens=out.map(c=>c.getContext('2d')),datas=pens.map(x=>x.createImageData(size,size));
@@ -50,7 +50,8 @@ function layers(d,s,size){
    const gr=(v+1)/2*rows,g0=Math.min(rows-1,Math.floor(gr)),gf=gr-g0,gc=Math.round(t*cells),n=grain[g0*(cells+1)+gc]*(1-gf)+grain[(g0+1)*(cells+1)+gc]*gf;
    const cut=Math.min((n-dry*(.55+.55*v*v))/.07+.5,(t-noise(d,8,(v+1)*9)*.03)/.005);if(cut<=0)continue;alpha*=Math.min(1,cut);
    const tone=1+(look(px,py,0)-128)/128*.55+(n-.5)*.16,i=(y*size+x)*4,o=datas[k].data;
-   o[i]=rgb[0]*tone;o[i+1]=rgb[1]*tone;o[i+2]=rgb[2]*tone;o[i+3]=alpha;
+   const wet=Math.max(0,Math.min(1,(v+(n-.5)*1.5+.35)/1.15)),m=wet*wet*(3-2*wet);
+   for(let c=0;c<3;c++)o[i+c]=(rgb[c]*(1-m)+last[c]*m)*tone;o[i+3]=alpha;
   }
  }
  pens.forEach((p,k)=>p.putImageData(datas[k],0,0));return out;
