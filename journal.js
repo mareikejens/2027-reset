@@ -43,6 +43,7 @@ function write(){
 let asked=false;
 function change(d,values){
  for(const [key,value] of Object.entries(values)){if(value===null||value==='')delete days[d][key];else days[d][key]=value}
+ for(const key of Object.keys(values))stampTime(d,key,key in days[d]);
  changedAt=Date.now();
  // Ask the browser not to clear this storage when space runs low. It may say no, which is why there is a copy to save.
  if(!asked){asked=true;navigator.storage?.persist?.().catch(()=>{})}
@@ -50,6 +51,16 @@ function change(d,values){
 }
 function saveOrWarn(d,values){
  if(!change(d,values))notify('This iPhone did not save that. Go to Backup and save a copy before you close the app.');
+}
+// When something was first and last entered, for the look-back after the fast. Kept apart from the entries,
+// so it cannot damage them. what: sleep, energy, overall, clear, morning, lunch, evening, or a meal or extra from app.js.
+const timesKey='2027-reset-times-v1';
+function stampTime(d,what,there){
+ try{
+  const times=JSON.parse(localStorage.getItem(timesKey)||'{}'),day=times[d]??={};
+  if(there)day[what]={first:day[what]?.first??Date.now(),last:Date.now()};else delete day[what];
+  localStorage.setItem(timesKey,JSON.stringify(times));
+ }catch{} // A missing time is only a gap. It must never get in the way of an entry.
 }
 const filled=(d,m)=>ask[m].some(r=>days[d][r.id])||!!(days[d][m]||'').trim();
 const filledCount=d=>moments.filter(m=>filled(d,m)).length;
@@ -211,6 +222,7 @@ load();
 window.journal={screen,openNow,markdown,restore,lastCopy,hasEntries:()=>hasEntries(days),hasEntriesIn(md){try{return hasEntries(clean(parse(md)))}catch{return false}}};
 // Today shows and saves the evening ratings through these. day: 0 is prep day, 6 the day after. mood goes to 10, the others to 5.
 const feelIds={mood:'overall',clear:'clear',energy:'energy'};
+window.stampTime=stampTime;
 window.journalFeel=d=>Object.fromEntries(Object.entries(feelIds).map(([name,id])=>[name,days[d]?.[id]??null]));
 window.setJournalFeel=(d,values)=>{
  if(!days[d])return false;const wanted={};

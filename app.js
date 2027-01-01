@@ -289,7 +289,12 @@ function showExtra(){openModal('<span class="kicker">Day '+day+' · Calorie trac
 function localDate(ts){const d=new Date(ts);return new Date(ts-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function saveSession(change){const raw=files['Session.md']||'',was=k=>eventText(raw,k),s={Start:was('Start'),Ended:was('Ended'),'Breakfast set out':was('Breakfast set out'),...change};saveFile('Session.md','# Session\n\nStart: '+s.Start+'\nEnded: '+s.Ended+'\n'+(s['Breakfast set out']?'Breakfast set out: '+s['Breakfast set out']+'\n':''))}
 function timerForm(){const c=clockState();openModal('<span class="kicker">Five-day countdown</span><h2>Set your start time</h2><form id="timerForm"><label class="field">Start in your local time<input name="start" type="datetime-local" value="'+localDate(c.start||Date.now())+'" required></label><p class="hint">The countdown ends 120 hours after this time. Changing the timer keeps all your entries.</p><div class="actions"><button class="primary">Save start time</button>'+(c.status==='Time remaining'?btn('end','End cycle now'):'')+'</div></form>')}
-function setLog(d,l){saveFile(dayPath(d,'Food'),foodMd(d,l));render()}
+// Notes the time of every meal or extra that this change added, altered or removed.
+function stampLog(d,was,l){
+ const list=log=>new Map([...log.portions.map((n,i)=>[slots[i],n]).filter(([,n])=>n>0),...log.extra.map(x=>['Extra: '+x.label,x.kcal])]),before=list(was),after=list(l);
+ for(const what of new Set([...before.keys(),...after.keys()]))if(before.get(what)!==after.get(what))stampTime(d,what,after.has(what));
+}
+function setLog(d,l){const was=food(d);saveFile(dayPath(d,'Food'),foodMd(d,l));stampLog(d,was,l);render()}
 function download(blob,name){if(window.fiveVault){window.fiveVault.download(blob,name).then(()=>notify('Saved to Exports in your vault.')).catch(()=>notify('Could not save the export.'));return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function exportMap(){const out={...files,'Shopping.md':shoppingMd(checkedSet()),[journalFile]:'# Seven-day journal\n\n'+journal.markdown()};for(let d=1;d<=5;d++)out[dayPath(d,'Food')]=foodMd(d,food(d));out['Five Days.md']='# Five Days\n\n[[Plan]] · [[Batch prep]] · [[Prep and return]] · [[Pantry]] · [[Shopping]] · [[Session]] · [[Seven-Day-Fasting-Journal]]\n\n'+plan.map((_,i)=>'- [[Day '+(i+1)+' - Food]] · [[Seven-Day-Fasting-Journal#Day '+(i+1)+']]').join('\n')+'\n';return out}
 // Uncompressed ZIP keeps every note directly readable and needs no external library.
