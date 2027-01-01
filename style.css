@@ -145,7 +145,6 @@ nav svg{display:none}
 .moment{min-height:250px}
 .say{text-align:center;padding:6px 0 22px}
 .say h1{font-size:1.9rem;line-height:1.1;letter-spacing:-.02em;color:var(--head);text-wrap:balance}
-.say p{color:var(--soft);margin-top:8px}
 .dishRow{display:flex;align-items:center;gap:14px;width:100%;min-height:100px;padding:0;margin-bottom:18px;border:0;background:none!important;text-align:left;font-weight:400;color:var(--tap)}
 .dishRow img{width:84px;height:84px;flex:none}
 .dishRow span{flex:1}
