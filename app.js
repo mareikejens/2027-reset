@@ -177,9 +177,11 @@ function dayBowls(selected){const l=food(day),short={4:'Milk',5:'Coffee'};return
 const canRate=()=>typeof journalFeel==='function'&&typeof setJournalFeel==='function';
 function ratings(n){
  const now=journalFeel(n)||{},base=journalFeel(0)||{};
- return [['energy','Energy level'],['clear','Mental clarity']].map(([key,label])=>'<div class="rate"><div class="rowend"><b>'+label+'</b>'+(n&&base[key]?'<small>Day 0: '+base[key]+'</small>':'')+'</div><div role="group" aria-label="'+label+', 1 to 5">'+[1,2,3,4,5].map(v=>'<button data-rate="'+key+'" data-value="'+v+'" aria-pressed="'+(now[key]===v)+'">'+v+'</button>').join('')+'</div></div>').join('');
+ return [['mood','Overall mood'],['clear10','Mental clarity']].map(([key,label])=>'<div class="rate"><div class="rowend"><b>'+label+'</b>'+(n&&base[key]?'<small>Day 0: '+base[key]+'</small>':'')+'</div><div role="group" aria-label="'+label+', 1 to 10">'+Array.from({length:10},(_,i)=>i+1).map(v=>'<button data-rate="'+key+'" data-value="'+v+'" aria-pressed="'+(now[key]===v)+'">'+v+'</button>').join('')+'</div></div>').join('');
 }
 const feelButton=label=>btn('journal',label,'big primary');
+// Opens whichever check-in fits the time of day.
+const feelNow=style=>'<button class="'+style+'" data-action="journal" data-moment="now">How do you feel now?</button>';
 // Three check-ins a day. The morning and lunch ones appear on the calm screen once that meal is ticked.
 const checkins={0:['morning','How do you feel this morning?'],1:['lunch','How do you feel after lunch?']};
 // From 20:00 the evening check-in is offered even when a meal was left out.
@@ -199,13 +201,13 @@ function moment(n,c){
  const shop=shoppingCount(),shopSide=shop.done+' of '+shop.all,total=mealsBefore(6),startLabel=new Date(c.start).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}).replace(',','');
  const stopped=followClock&&c.status==='Ended early'?{top:'You reached',big:'Day '+c.d,sub:total+' of 25 meals',word:true}:null;
  // Adding food back belongs to the day after only, also when the fast ended early.
- if(stopped&&n<6)return {date:new Date(),before:total,total,core:stopped,body:say('You stopped here')+feelButton('How do you feel now?')};
+ if(stopped&&n<6)return {date:new Date(),before:total,total,core:stopped,body:say('You stopped here')+feelNow('big primary')};
  if(n<0){const d=Math.floor(Math.ceil(c.left/60000)/1440),h=Math.floor(Math.ceil(c.left/60000)%1440/60);return {date:new Date(),before:0,total:0,core:{top:'Starts in',big:d,sub:(d===1?'day':'days')+' and '+h+(h===1?' hour':' hours')},body:say('Get ready')+'<div class="tasks">'+taskRow('Shopping list',shopSide,'data-action="shopping"')+taskRow('What prep day looks like',dateLabel(0),'data-action="prep0"')+taskRow('What you cook on Day 1','','data-action="batch"')+'</div>'}}
  if(n===0){
   const session=files['Session.md']||'',oats=!!eventText(session,'Breakfast set out'),saved=Number.isFinite(Date.parse(eventText(session,'Start'))),ready=oats&&saved&&shop.done===shop.all;
-  return {before:0,total:0,core:{top:'Day',big:0,sub:c.status==='Starts in'?clockLine(c):'Prep day',live:c.status==='Starts in'},body:say(ready?'Ready for tomorrow':'Three things tonight')+'<div class="tasks">'+taskRow('Fill the five breakfast jars','','data-action="oats"',oats)+taskRow('Check the shopping list',shopSide,'data-action="shopping"',shop.done===shop.all)+taskRow('Confirm your start time',startLabel,'data-action="timer"',saved)+'</div>'+btn('journal','How do you feel tonight?','textLink')};
+  return {before:0,total:0,core:{top:'Day',big:0,sub:c.status==='Starts in'?clockLine(c):'Prep day',live:c.status==='Starts in'},body:say(ready?'Ready for tomorrow':'Three things tonight')+'<div class="tasks">'+taskRow('Fill the five breakfast jars','','data-action="oats"',oats)+taskRow('Check the shopping list',shopSide,'data-action="shopping"',shop.done===shop.all)+taskRow('Confirm your start time',startLabel,'data-action="timer"',saved)+'</div>'+feelNow('textLink')};
  }
- if(n===6)return {before:total,total,core:stopped||(n>programDay()?{top:'Day',big:'after',sub:'Still to come',word:true}:{top:'Five days',big:'Done',sub:total+' of 25 meals',word:true}),body:dishRow('Soft oats with banana and yogurt','A gentle first breakfast','data-action="prep6"')+(n>programDay()?'':feelButton('How do you feel now?'))+bowls([['Breakfast','Soft oats with banana and yogurt'],['Lunch','Vegetable soup with rice and lentils'],['Dinner','Rice bowl with vegetables and tofu']].map(([label,name])=>({id:label,label,name,action:'data-action="prep6"'})),'Breakfast')};
+ if(n===6)return {before:total,total,core:stopped||(n>programDay()?{top:'Day',big:'after',sub:'Still to come',word:true}:{top:'Five days',big:'Done',sub:total+' of 25 meals',word:true}),body:dishRow('Soft oats with banana and yogurt','A gentle first breakfast','data-action="prep6"')+(n>programDay()?'':feelNow('big primary'))+bowls([['Breakfast','Soft oats with banana and yogurt'],['Lunch','Vegetable soup with rice and lentils'],['Dinner','Rice bowl with vegetables and tofu']].map(([label,name])=>({id:label,label,name,action:'data-action="prep6"'})),'Breakfast')};
  if(n>6)return {date:new Date(),before:total,total,core:stopped||{top:'Five days',big:'Done',sub:total+' of 25 meals',word:true},body:say('Back to usual meals')+btn('prep7','Ideas for today','big primary')};
  const done=mealsDone(n),before=mealsBefore(n),allDone=done===5,finished=mealsBefore(6)===25;
  return {before,total:before+done,evening:n===programDay()&&allDone&&!finished&&picked===null,core:{top:'Day',big:n,sub:finished&&n===5?'25 of 25 meals':allDone?'All meals done':n===programDay()?clockLine(c):done+' of 5 meals',live:!allDone&&n===programDay()},body:mealMoment(n)};
@@ -247,9 +249,11 @@ function backup(){
  const perDay=[1,2,3,4,5].map(d=>round(planned(d))),low=Math.min(...perDay),high=Math.max(...perDay);
  return titles('Backup','Everything you enter stays on this iPhone. Save a copy now and then so you can’t lose it.')+'<div class="narrow backup"><section class="card"><h2>Your journal</h2><p class="sub">One text file with all seven days. After the fast, it goes into your Obsidian note.</p><p class="hint">'+journal.lastCopy()+'</p><button class="big primary" data-journal="save">Save a copy</button><button class="textLink" data-journal="copy">Copy as text</button><label class="file">Bring back a saved copy<input type="file" id="journalFile"></label></section><section class="card"><h2>Meals and shopping</h2><p class="sub">Your food log, shopping list, recipes and journal in one download.</p><button class="big primary" data-action="export">Download everything</button><label class="file">Bring back a download<input type="file" id="import" webkitdirectory multiple></label><p class="hint">Unzip the download in Files first, then choose the Five Days folder.</p></section><section class="card"><h2>About this menu</h2><p class="sub">Your menu is about '+(low===high?low:low+'–'+high)+' kcal a day. It is a homemade version. The diet in the study had about 1,100 kcal on the first day.</p><p class="hint"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6816332/" target="_blank" rel="noreferrer">Read the study</a></p><p class="hint">App version '+esc(version)+'</p></section></div>';
 }
-// #journal/lunch opens the journal at one check-in. #notebook is the old name of Backup.
-function route(){const [name,part]=location.hash.slice(1).split('/');return {name:name==='notebook'?'backup':['recipes','shopping','journal','backup'].includes(name)?name:'today',part}}
-function openRoute(){const {name,part}=route();if(name==='journal')journal.openNow(part)}
+// #journal/lunch opens the journal at one check-in, #journal/lunch/2 does so on Day 2. #notebook is the old name of Backup.
+function route(){const [name,part,onDay]=location.hash.slice(1).split('/');return {name:name==='notebook'?'backup':['recipes','shopping','journal','backup'].includes(name)?name:'today',part,onDay}}
+function openRoute(){const {name,part,onDay}=route();if(name!=='journal')return;journal.openNow(part,onDay);
+ // Forget the check-in once it is open. Otherwise a reload the next morning would open last night's again.
+ if(part)history.replaceState(null,'','#journal')}
 function render(){page=route().name;document.body.classList.toggle('onToday',page==='today'||page==='journal');document.body.classList.remove('evening');document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});root.innerHTML=({today,recipes:recipePage,shopping,journal:journal.screen,backup})[page]();if(storageIssue)root.insertAdjacentHTML('afterbegin','<p class="storageError">This iPhone is not saving your entries. Go to Backup and download everything before you close the app.</p>')}
 const modal=document.querySelector('#modal');
 // showModal focuses the first field, which scrolls a long guide down to it. Focus the dialog itself and start at the top.
@@ -292,7 +296,12 @@ function showExtra(){openModal('<span class="kicker">Day '+day+' · Calorie trac
 function localDate(ts){const d=new Date(ts);return new Date(ts-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function saveSession(change){const raw=files['Session.md']||'',was=k=>eventText(raw,k),s={Start:was('Start'),Ended:was('Ended'),'Breakfast set out':was('Breakfast set out'),...change};saveFile('Session.md','# Session\n\nStart: '+s.Start+'\nEnded: '+s.Ended+'\n'+(s['Breakfast set out']?'Breakfast set out: '+s['Breakfast set out']+'\n':''))}
 function timerForm(){const c=clockState();openModal('<span class="kicker">Five-day countdown</span><h2>Set your start time</h2><form id="timerForm"><label class="field">Start in your local time<input name="start" type="datetime-local" value="'+localDate(c.start||Date.now())+'" required></label><p class="hint">The countdown ends 120 hours after this time. Changing the timer keeps all your entries.</p><div class="actions"><button class="primary">Save start time</button>'+(c.status==='Time remaining'?btn('end','End cycle now'):'')+'</div></form>')}
-function setLog(d,l){saveFile(dayPath(d,'Food'),foodMd(d,l));render()}
+// Notes the time of every meal or extra that this change added, altered or removed.
+function stampLog(d,was,l){
+ const list=log=>new Map([...log.portions.map((n,i)=>[slots[i],n]).filter(([,n])=>n>0),...log.extra.map(x=>['Extra: '+x.label,x.kcal])]),before=list(was),after=list(l);
+ for(const what of new Set([...before.keys(),...after.keys()]))if(before.get(what)!==after.get(what))stampTime(d,what,after.has(what));
+}
+function setLog(d,l){const was=food(d);saveFile(dayPath(d,'Food'),foodMd(d,l));stampLog(d,was,l);render()}
 function download(blob,name){if(window.fiveVault){window.fiveVault.download(blob,name).then(()=>notify('Saved to Exports in your vault.')).catch(()=>notify('Could not save the export.'));return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function exportMap(){const out={...files,'Shopping.md':shoppingMd(checkedSet()),[journalFile]:'# Seven-day journal\n\n'+journal.markdown()};for(let d=1;d<=5;d++)out[dayPath(d,'Food')]=foodMd(d,food(d));out['Five Days.md']='# Five Days\n\n[[Plan]] · [[Batch prep]] · [[Prep and return]] · [[Pantry]] · [[Shopping]] · [[Session]] · [[Seven-Day-Fasting-Journal]]\n\n'+plan.map((_,i)=>'- [[Day '+(i+1)+' - Food]] · [[Seven-Day-Fasting-Journal#Day '+(i+1)+']]').join('\n')+'\n';return out}
 // Uncompressed ZIP keeps every note directly readable and needs no external library.
@@ -340,7 +349,7 @@ document.addEventListener('click',e=>{
  case 'week':openWeek();break;
  case 'now':openDay(programDay());render();break;
  case 'shopping':location.hash='#shopping';break;
- case 'journal':location.hash='#journal'+(canRate()?'/'+(ds.moment||'evening'):'');break;
+ case 'journal':location.hash='#journal/'+(ds.moment||'evening')+(followClock?'':'/'+view);break;
  case 'oats':saveSession({'Breakfast set out':eventText(files['Session.md']||'','Breakfast set out')?'':'yes'});render();break;
  case 'end':e.preventDefault();if(confirm('End the countdown now? Your entries stay.')){saveSession({Start:new Date(clockState().start).toISOString(),Ended:new Date().toISOString()});followClock=true;picked=null;dialog.close();render()}break;
  case 'export':if(window.fiveVault){window.fiveVault.backup().then(()=>notify('Saved to Exports in your vault.')).catch(()=>notify('Could not save the backup.'))}else download(zip(exportMap()),'Five-Days-Notebook.zip');break;
