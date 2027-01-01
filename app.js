@@ -210,7 +210,7 @@ function longDate(n){const d=new Date(startTime());d.setDate(d.getDate()+n-1);re
 function today(){
  const n=shownDay(),c=clockState(),m=moment(n,c),fasting=n>=1&&n<=5;
  document.body.classList.toggle('evening',!!m.evening);
- return '<div class="today"><p class="date">'+(m.date||longDate(n)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','')+'</p>'+circle(m.before,m.total,m.core,m.evening)+'<div class="moment">'+m.body+'<div class="foot">'+(!followClock?btn('now','Back to today','textLink'):fasting&&picked!==null&&mealsDone(n)===5?btn('now','Done','textLink'):'')
+ return '<div class="today"><p class="date">'+(m.date||longDate(n)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','')+'</p>'+circle(m.before,m.total,m.core,m.evening)+'<div class="moment">'+(followClock?after.row():'')+m.body+'<div class="foot">'+(!followClock?btn('now','Back to today','textLink'):fasting&&picked!==null&&mealsDone(n)===5?btn('now','Done','textLink'):'')
   // Before Day 0 the list above already opens the same two guides.
   +(n<0?'':btn('more','More','textLink'))+'</div></div></div>';
 }
@@ -395,10 +395,10 @@ new Image().src='today/ring-light.webp';
 // A Home Screen app that is opened again usually wakes up as it was, so a new release would never arrive.
 // So when it opens or comes back, it asks the server for the current version and reloads once if that differs.
 async function checkForUpdate(){
- if(version==='local'||document.hidden||dialog.open||document.activeElement?.matches('input,textarea,select'))return;
+ if(version==='local'||document.hidden||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select'))return;
  try{
   const page=await (await fetch('./',{cache:'no-store'})).text(),live=page.match(/app\.js\?v=([\w-]+)/)?.[1];
-  if(!live||live===version||document.hidden||dialog.open||document.activeElement?.matches('input,textarea,select'))return;
+  if(!live||live===version||document.hidden||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select'))return;
   // Not again within ten minutes, so a slow connection that keeps serving the old page can't cause a loop.
   const [tried,at]=(sessionStorage.getItem('update')||'').split(' ');if(tried===live&&Date.now()-at<600000)return;
   sessionStorage.setItem('update',live+' '+Date.now());location.reload();

@@ -1,0 +1,39 @@
+.today .afterRow{min-height:72px;margin-bottom:12px}
+.today .afterRow img{width:68px;height:68px;margin:0 8px;object-fit:contain}
+/* Today fits on one screen. The circle gives this entry the room it needs. */
+@media(max-width:760px){.today:has([data-after=open]){--s:min(1px,100vw/390,max(170px,100svh - var(--bar) - 412px)/338)}}
+.today .afterNew{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;margin:0 0 14px;padding:10px 18px;border:0;border-radius:24px;background:radial-gradient(120% 160% at 15% 20%,#692446,#2a0b1c);color:#fbe9df;text-align:left}
+.afterNew img{width:60px;height:60px;object-fit:contain;animation:afterGlow 4s ease-in-out infinite}
+.afterNew span{flex:1}
+.afterNew b{display:block;font:400 1.4rem/1.14 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+@keyframes afterGlow{50%{transform:rotate(16deg) scale(1.07)}}
+html:has(dialog.after[open]){overflow:hidden}
+dialog.after{--head:#fbe9df;--ink:#fbe9df;--tap:#fbe9df;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:max(20px,env(safe-area-inset-top)) 24px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;color:var(--ink);background:#2a0b1c;overflow:hidden auto;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+dialog.after[open]{display:flex;flex-direction:column;align-items:center;animation:afterIn .7s ease-out}
+dialog.after.day{--head:#2a0b1c;--ink:#2a0b1c;--tap:#692446}
+@keyframes afterIn{from{opacity:0}}
+.after .leave{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));z-index:2;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--ink);font-size:1.6rem;font-weight:400}
+.after .stage{--u:1px;position:relative;flex:none;width:min(calc(100vw - 24px),410px,50vh);aspect-ratio:1;margin:max(34px,5vh) -12px 0;border-radius:50%;touch-action:none;cursor:pointer;outline-offset:-4px}
+.after .stage:focus:not(:focus-visible){outline:0}
+.after canvas{position:absolute;inset:0;width:100%;height:100%}
+.after .guide{position:absolute;left:50%;top:50%;width:calc(var(--r)*2*var(--u));height:calc(var(--r)*2*var(--u));transform:translate(-50%,-50%);border:2px dashed currentColor;border-radius:50%;opacity:.4;transition:width .8s,height .8s}
+.after .centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 calc(18*var(--u))/1 var(--serif);color:var(--head);pointer-events:none}
+.after .centre strong{font-weight:400;font-size:calc(84*var(--u));line-height:.92;letter-spacing:-.03em;margin-bottom:calc(8*var(--u))}
+.after .centre strong.word{font-size:calc(44*var(--u));line-height:1.1}
+.after .words{flex:none;width:100%;max-width:360px;min-height:112px;margin-top:22px;text-align:center;opacity:0}
+.after .words.in{animation:afterWords .9s ease-out forwards}
+@keyframes afterWords{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.after .words small{display:block;margin-bottom:6px;font-size:.94rem}
+.after .words p{font:400 1.45rem/1.25 var(--serif);letter-spacing:-.01em;color:var(--head);text-wrap:balance;overflow-wrap:anywhere}
+.after .hintLine{flex:none;min-height:24px;margin-top:10px;font-size:1rem;text-align:center}
+.after.whole .guide{display:none}
+.after.whole .stage{pointer-events:none;outline:0}
+.after.whole canvas{animation:afterBreathe 2.4s ease-in-out}
+@keyframes afterBreathe{40%{transform:scale(1.045)}}
+.after.whole .words{min-height:0;margin-top:14px}
+.after.whole .hintLine{display:none}
+.after.whole .words h1{margin-bottom:10px;font-size:1.9rem;line-height:1.1;color:#4d1734}
+.after.whole .words p{margin-top:8px;font:400 1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;color:#34252f}
+.after .end{flex:none;width:100%;max-width:342px;margin-top:auto;padding-top:18px}
+.after .end .textLink{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.after,.after *,.afterNew img{animation-duration:.01ms!important;animation-iteration-count:1!important}}
