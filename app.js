@@ -74,23 +74,42 @@ function queueWrite(path,content){
 }
 function planned(d){return plan[d-1].reduce((sum,n)=>sum+round(recipes[n].kcal),0)}
 function actual(d){const l=food(d);return l.portions.reduce((sum,n,i)=>sum+round(n*recipes[plan[d-1][i]].kcal),0)+l.extra.reduce((sum,x)=>sum+x.kcal,0)}
+// Used until a start time is saved. Month 0 is January; the time is local to the device.
+const defaultStart=new Date(2027,0,4,8).getTime();
+// Whole calendar days between two moments. Comparing dates in UTC avoids 23 and 25 hour days when clocks change.
+function calendarDays(from,to){const a=new Date(from),b=new Date(to);return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000)}
+function startTime(){const saved=Date.parse(eventText(files['Session.md']||'','Start'));return Number.isFinite(saved)?saved:defaultStart}
+// -1 before prep day, 0 on prep day, 1 to 5 while fasting, 6 on the day after, 7 from then on. Changes at midnight.
+function programDay(now=Date.now()){return Math.max(-1,Math.min(7,calendarDays(startTime(),now)+1))}
 function clockState(now=Date.now()){
- const raw=files['Session.md']||'',start=Date.parse(eventText(raw,'Start')),end=Date.parse(eventText(raw,'Ended')),span=120*3600000;
- if(!Number.isFinite(start))return {status:'Ready to start',left:span,d:1};
- if(now<start&&!Number.isFinite(end))return {status:'Starts in',left:start-now,d:1,start};
- const elapsed=Math.max(0,(Number.isFinite(end)?end:now)-start);
- return {status:Number.isFinite(end)?'Ended early':elapsed>=span?'Cycle complete':'Time remaining',left:Math.max(0,span-elapsed),d:Math.min(5,Math.floor(elapsed/86400000)+1),start};
+ const start=startTime(),end=Date.parse(eventText(files['Session.md']||'','Ended')),ended=Number.isFinite(end),span=120*3600000;
+ const n=programDay(ended?end:now),d=Math.max(1,Math.min(5,n));
+ if(ended)return {status:'Ended early',left:0,d,start};
+ if(n>5||now>=start+span)return {status:'Cycle complete',left:0,d,start};
+ if(now<start)return {status:'Starts in',left:start-now,d,start};
+ return {status:'Time remaining',left:start+span-now,d,start};
 }
+// The five planned meals. Coffee is optional, so it never counts for or against a day.
+const mealSlots=[0,1,2,3,4];
+function mealsDone(d){const l=food(d);return mealSlots.filter(i=>l.portions[i]>0).length}
+function dateLabel(n){const d=new Date(startTime());d.setDate(d.getDate()+n-1);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
 function clockDigits(ms){const s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map((v,i)=>'<span>'+String(v).padStart(2,'0')+'<small>'+['days','hours','min','sec'][i]+'</small></span>').join('')}
 function days(){return '<div class="days" aria-label="Choose day">'+dayNames.map((_,i)=>'<button data-day="'+(i+1)+'" aria-pressed="'+(i+1===day)+'">Day '+(i+1)+'</button>').join('')+'</div>'}
 function btn(action,label,cls=''){return '<button data-action="'+action+'" class="'+cls+'">'+label+'</button>'}
-function compactClock(ms){
- const minutes=Math.ceil(ms/60000), days=Math.floor(minutes/1440), hours=Math.floor(minutes%1440/60), mins=minutes%60;
- return days+'d '+hours+'h'+(days?'':' '+mins+'m');
+function heroText(c){
+ const n=programDay(),wait=-calendarDays(c.start,Date.now())-1;
+ if(c.status==='Ended early')return {kicker:'Ended early',title:'You stopped on day '+c.d,guide:6};
+ if(n<0)return {kicker:'Starts '+dateLabel(1),title:wait===1?'Prep day is tomorrow':wait+' days until prep day',clock:'Day 1 starts in',guide:0};
+ if(n===0)return {kicker:'Day 0 · '+dateLabel(0),title:'Prep day',clock:'Day 1 starts in',note:'Eat normally today. No calorie target.',guide:0};
+ if(n>5)return {kicker:n===6?'Day after · '+dateLabel(6):'After the fast',title:'Five days done',guide:n};
+ const title=day===n?['Day one','Day two','Halfway there','Day four','The last day'][n-1]:'Day '+day;
+ return {kicker:'Day '+day+' of 5 · '+dateLabel(day),title,clock:c.status==='Starts in'?'Starts in':'To go',meals:true};
 }
 function hero(){
- const c=clockState(),a=actual(day);
- return '<section class="hero"><div class="heroText"><div class="rowend"><span class="kicker">Day '+day+' of 5</span><button class="timerLink'+(c.start?'':' timerCta')+'" data-action="timer">'+(c.start?'Edit start':'Set start')+' <span aria-hidden="true">↗</span></button></div><h1>'+c.status+'</h1><div class="clock" role="timer">'+compactClock(c.left)+'</div><div class="metric">'+round(a)+' <small>/ 750 kcal</small></div><div class="progress"><div style="width:'+Math.min(100,a/750*100)+'%"></div></div><div class="rowend hint"><span>'+round(planned(day))+' kcal planned</span><span>'+round(a)+' kcal logged</span></div></div></section>';
+ const c=clockState(),h=heroText(c),done=mealsDone(day);
+ return '<section class="hero"><div class="heroText"><div class="rowend"><span class="kicker">'+h.kicker+'</span><button class="timerLink" data-action="timer">Edit start <span aria-hidden="true">↗</span></button></div><h1>'+h.title+'</h1>'+(h.clock?'<p class="hint">'+h.clock+'</p><div class="clock" role="timer">'+clockDigits(c.left)+'</div>':'')+(h.note?'<p class="hint">'+h.note+'</p>':'')
+ +(h.meals?'<div class="metric">'+done+' <small>of 5 meals</small></div><div class="progress"><div style="width:'+done*20+'%"></div></div><p class="hint">'+round(actual(day))+' of '+round(planned(day))+' kcal logged</p>':'')
+ +(h.guide!==undefined?'<button class="timerLink heroGuide" data-action="prep'+h.guide+'">'+(['What to eat and set out'][h.guide]||(h.guide===6?'How to add food back':'Back to usual meals'))+'</button>':'')+'</div></section>';
 }
 function listMeals(){
  const log=food(day);
@@ -103,7 +122,7 @@ function intakeCard(){
  return '<div class="extras"><button class="subtleButton" data-action="extra">Add an extra ingredient</button>'+(l.extra.length?l.extra.map((x,i)=>'<div class="rowend extraLine"><span>'+esc(x.label)+' · '+x.kcal+' kcal</span><button class="plain small" data-remove="'+i+'" aria-label="Remove '+attr(x.label)+'">Remove</button></div>').join(''):'')+'</div>';
 }
 function today(){
- return hero()+days()+'<div class="layout"><section class="card mealsCard"><div class="rowend cardHead"><h2>Meals</h2><span class="hint">Tap to log</span></div>'+listMeals()+intakeCard()+'</section><div class="stack"><section class="card"><span class="kicker">Your week</span>'+phaseLinks()+'</section><section class="card"><span class="kicker">Cook twice</span><h3>Batch prep</h3><p class="sub">Day 1 · carrot–ginger and tomato–pepper. Day 4 · tomato–pepper and lemony zucchini. Two small pots per session, kept refrigerated.</p>'+btn('batch','View cooking plan','primary')+'</section><section class="card journalCard"><span class="kicker">Reflection</span><h3>Seven-day journal</h3><p class="sub">Write in Obsidian.</p>'+journalButton(day)+'</section></div></div>';
+ return hero()+days()+'<div class="layout"><section class="card mealsCard"><div class="rowend cardHead"><h2>'+(programDay()===day?'Meals':'Day '+day+' meals')+'</h2><span class="hint">Tap to log</span></div>'+listMeals()+intakeCard()+'</section><div class="stack"><section class="card"><span class="kicker">Your week</span>'+phaseLinks()+'</section><section class="card"><span class="kicker">Cook twice</span><h3>Batch prep</h3><p class="sub">Day 1 · carrot–ginger and tomato–pepper. Day 4 · tomato–pepper and lemony zucchini. Two small pots per session, kept refrigerated.</p>'+btn('batch','View cooking plan','primary')+'</section><section class="card journalCard"><span class="kicker">Reflection</span><h3>Seven-day journal</h3><p class="sub">Write in Obsidian.</p>'+journalButton(day)+'</section></div></div>';
 }
 function phaseLinks(){return '<div class="phaseLinks">'+btn('prep0','Day 0 · Prepare')+btn('prep6','Day 6 · Add food back')+btn('prep7','Day 7 · Usual meals')+'</div>'}
 function openPhase(n){
@@ -222,7 +241,7 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoun
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 window.addEventListener('storage',e=>{if(!disk&&e.key===storeKey&&e.newValue){try{useVault({...seed,...JSON.parse(e.newValue)});render()}catch{notify('Reload to read the latest notebook changes.')}}});
 let lastClock='';
-function tick(){if(!plan.length)return;const c=clockState(),key=c.status+' '+c.d;if(followClock&&c.d!==day&&page==='today'){day=c.d;render()}if(page==='today'&&lastClock!==key)render();lastClock=key;const clock=document.querySelector('.clock');if(clock)clock.innerHTML=clockDigits(c.left)}
+function tick(){if(!plan.length)return;const c=clockState(),key=c.status+' '+programDay();if(followClock&&c.d!==day&&page==='today'){day=c.d;render()}if(page==='today'&&lastClock!==key)render();lastClock=key;const clock=document.querySelector('.clock');if(clock)clock.innerHTML=clockDigits(c.left)}
 async function init(){try{
  let snapshot=window.fiveVault?{mode:"disk",files:window.fiveVault.notes}:null;if(!snapshot&&location.protocol!=='file:'){try{const res=await fetch('./_notes',{cache:'no-store'});if(res.ok&&res.headers.get('content-type')?.includes('application/json'))snapshot=await res.json()}catch{}}
  let seedData=window.FIVE_DAYS_SEED;
