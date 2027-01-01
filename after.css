@@ -1,8 +1,11 @@
-.afterRow img{object-fit:contain}
-.today .afterNew{display:flex;align-items:center;gap:16px;width:100%;min-height:112px;margin:0 0 22px;padding:16px 18px;border:0;border-radius:26px;background:radial-gradient(120% 160% at 15% 20%,#692446,#2a0b1c);color:#fbe9df;text-align:left}
-.afterNew img{width:76px;height:76px;object-fit:contain;animation:afterGlow 4s ease-in-out infinite}
+.today .afterRow{min-height:72px;margin-bottom:12px}
+.today .afterRow img{width:68px;height:68px;margin:0 8px;object-fit:contain}
+/* Today fits on one screen. The circle gives this entry the room it needs. */
+@media(max-width:760px){.today:has([data-after=open]){--s:min(1px,100vw/390,max(170px,100svh - var(--bar) - 478px)/338)}}
+.today .afterNew{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;margin:0 0 14px;padding:10px 18px;border:0;border-radius:24px;background:radial-gradient(120% 160% at 15% 20%,#692446,#2a0b1c);color:#fbe9df;text-align:left}
+.afterNew img{width:60px;height:60px;object-fit:contain;animation:afterGlow 4s ease-in-out infinite}
 .afterNew span{flex:1}
-.afterNew b{display:block;font:400 1.6rem/1.14 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.afterNew b{display:block;font:400 1.4rem/1.14 var(--serif);letter-spacing:-.02em;text-wrap:balance}
 @keyframes afterGlow{50%{transform:rotate(16deg) scale(1.07)}}
 html:has(dialog.after[open]){overflow:hidden}
 dialog.after{--head:#fbe9df;--ink:#fbe9df;--tap:#fbe9df;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:max(20px,env(safe-area-inset-top)) 24px max(16px,env(safe-area-inset-bottom));border:0;border-radius:0;color:var(--ink);background:#2a0b1c;overflow:hidden auto;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

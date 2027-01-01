@@ -129,7 +129,7 @@ body{--s:min(1px,100vw/390);--ground:#fdf5ec;--head:#4d1734;--soft:#6f6469;--rul
 body.evening dialog{--ink:#34252f;--head:#4d1734;--soft:#6f6469;--tap:#692446}
 body.evening{--ground:#3a1127;--head:#fbe9df;--soft:#dcbfcb;--rule:#5c2b43;--edge:#a67a8f;--tap:#f2a660;--ink:#fbe9df;background:#3a1127;color:#fbe9df}
 body.onToday:not(.evening){background:radial-gradient(95% 440px at 50% 262px,#fffaf3 0%,#fdf5ec 64%,#faefe3 100%) #faefe3}
-nav svg,.today svg,.week svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav svg,.today svg,.week svg,.more svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav svg{display:none}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .today{max-width:390px;margin:auto}
@@ -151,15 +151,15 @@ nav svg{display:none}
 .arc{-webkit-mask-image:var(--mask);mask-image:var(--mask)}
 /* Nested in .arc, so the two masks combine without mask-composite, which older Safari spells differently. */
 .apricot{width:100%;height:100%;background:#f2a660;-webkit-mask:url(today/ring.webp) center/100% 100% no-repeat;mask:url(today/ring.webp) center/100% 100% no-repeat}
-.core{position:absolute;left:calc(50% - 91*var(--s));top:calc(50% - 95*var(--s));width:calc(190*var(--s));height:calc(190*var(--s));display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);font-weight:400;font-size:calc(20*var(--s));line-height:1}
+.core{position:absolute;left:calc(50% - 91*var(--s));top:calc(50% - 95*var(--s));width:calc(190*var(--s));height:calc(190*var(--s));display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);font-weight:400;font-size:max(13px,calc(20*var(--s)));line-height:1}
 .core strong{font-weight:400;font-size:calc(100*var(--s));line-height:.88;letter-spacing:-.03em;margin:2px 0 8px}
 .core.word strong{font-size:calc(54*var(--s));line-height:1.05;margin-top:4px}
-.core small{font:400 .94rem/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
-.moment{min-height:250px}
+.core small{font:400 max(12.5px,min(.94rem,calc(17*var(--s))))/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
+.foot{display:flex;margin-top:6px}
 .say{text-align:center;padding:6px 0 22px}
 .say h1{font-size:1.9rem;line-height:1.1;letter-spacing:-.02em;color:var(--head);text-wrap:balance}
-.dishRow{display:flex;align-items:center;gap:14px;width:100%;min-height:100px;padding:0;margin-bottom:18px;border:0;background:none!important;text-align:left;font-weight:400;color:var(--tap)}
-.dishRow img{width:84px;height:84px;flex:none}
+.dishRow{display:flex;align-items:center;gap:14px;width:100%;min-height:86px;padding:0;margin-bottom:16px;border:0;background:none!important;text-align:left;font-weight:400;color:var(--tap)}
+.dishRow img{width:78px;height:78px;flex:none}
 .dishRow span{flex:1}
 .dishRow small{display:block;font-size:.94rem;color:var(--soft)}
 .dishRow b{display:block;margin-top:3px;font:400 1.56rem/1.12 var(--serif);letter-spacing:-.02em;color:var(--head);text-wrap:balance}
@@ -171,7 +171,7 @@ nav svg{display:none}
 .evening .big.primary{background:#f2a660;border-color:#f2a660;color:#3a1127}
 .textLink{display:block;width:100%;min-height:48px;margin-top:8px;border:0;background:none!important;color:var(--tap)}
 .quiet{text-align:center;color:var(--soft);padding:16px 0}
-.bowls{display:flex;justify-content:space-between;margin:24px -6px 0}
+.bowls{display:flex;justify-content:space-between;margin:18px -6px 0}
 .bowls.few{justify-content:center;gap:30px}
 .bowls button{display:flex;flex-direction:column;align-items:center;gap:7px;width:58px;padding:0;border:0;background:none!important;font-size:max(12.5px,.82rem);font-weight:400;color:var(--soft)}
 .bowls button[aria-current]{font-weight:700;color:var(--head)}
@@ -194,7 +194,8 @@ nav svg{display:none}
 .rate [role=group]{display:flex;gap:10px;margin-top:8px}
 .rate button{flex:1;min-height:48px;padding:0;border:1.5px solid var(--edge);border-radius:24px;background:none;color:inherit}
 .rate button[aria-pressed=true]{background:#f2a660;border-color:#f2a660;color:#3a1127}
-.more{margin:34px 0 22px;border-bottom:1px solid var(--rule)}
+.more{margin-top:14px;border-bottom:1px solid var(--rule)}
+.more button:not(.plain){box-shadow:none}
 .more .plain{color:var(--tap)}
 .week{margin-top:14px}
 .week button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 10px;border:0;border-radius:12px;background:none;box-shadow:none;text-align:left;font-weight:500;color:var(--ink)}
@@ -206,7 +207,10 @@ nav svg{display:none}
  .onToday .bar{min-height:0}
  .onToday header{background:none}
  /* clip, not hidden: hidden turns main into its own scroll area, and the date would no longer stick. */
- .onToday main{padding:0 24px 110px;overflow-x:clip}
+ .onToday main{padding:0 24px 72px;overflow-x:clip}
+ /* The circle takes the height that the rest of Today leaves free, so the day's food always ends above the bottom bar. */
+ body{--bar:68px;--s:min(1px,100vw/390,max(210px,100svh - var(--bar) - 372px)/338)}
+ .foot .textLink{margin:0}
  nav{background:#fdf5ec;border-color:#eadfdc;padding-top:9px}
  nav a,nav a[aria-current=page]{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 0 6px;border:0;font-weight:500;color:#6f6469}
  nav a[aria-current=page]{font-weight:700;color:#692446}
@@ -220,7 +224,9 @@ nav svg{display:none}
 @media(display-mode:standalone) and (max-width:760px){
  nav{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  main{padding-bottom:112px}
- .onToday main{padding-bottom:132px}
+ .onToday main{padding-bottom:90px}
+ /* 56px more stay free for the check-in link, so the circle keeps its size all day. */
+ body{--bar:146px}
 }
 .about{color:var(--muted);font-size:max(12.5px,.88em);white-space:nowrap}
 .itemName .about{display:block;margin-top:2px;text-decoration:none}

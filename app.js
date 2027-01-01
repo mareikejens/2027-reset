@@ -216,15 +216,20 @@ const brothKcal=()=>round(broth.g*pantry[broth.name].kcal/100);
 function brothRow(n,l){return own(pantry,broth.name)&&n<=programDay()?taskRow('Vegetable broth','optional · '+brothKcal()+' kcal','data-broth',l.extra.some(x=>x.label===broth.label)):''}
 function longDate(n){const d=new Date(startTime());d.setDate(d.getDate()+n-1);return d}
 function today(){
- const n=shownDay(),c=clockState(),m=moment(n,c),l=food(day),fasting=n>=1&&n<=5;
+ const n=shownDay(),c=clockState(),m=moment(n,c),fasting=n>=1&&n<=5;
  document.body.classList.toggle('evening',!!m.evening);
- return '<div class="today"><p class="date">'+(m.date||longDate(n)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','')+'</p>'+circle(m.before,m.total,m.core,m.evening)+'<div class="moment">'+(followClock?after.row():'')+m.body+(!followClock?btn('now','Back to today','textLink'):fasting&&picked!==null&&mealsDone(n)===5?btn('now','Done','textLink'):'')+'</div>'
+ return '<div class="today"><p class="date">'+(m.date||longDate(n)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(',','')+'</p>'+circle(m.before,m.total,m.core,m.evening)+'<div class="moment">'+(followClock?after.row():'')+m.body+'<div class="foot">'+(!followClock?btn('now','Back to today','textLink'):fasting&&picked!==null&&mealsDone(n)===5?btn('now','Done','textLink'):'')
   // Before Day 0 the list above already opens the same two guides.
-  +(n<0?'':'<section class="more" aria-label="More for this day">'
-  +(fasting?'<div class="moreRow"><span>Food on Day '+n+'</span><small>'+round(actual(n))+' of '+round(planned(n))+' kcal</small></div>'+brothRow(n,l)+l.extra.map((x,i)=>x.label===broth.label?'':'<div class="moreRow"><span>'+esc(x.label)+'</span><small>'+x.kcal+' kcal</small><button class="plain small" data-remove="'+i+'" aria-label="Remove '+attr(x.label)+'">Remove</button></div>').join('')+taskRow('Add an extra ingredient','','data-action="extra"'):'')
+  +(n<0?'':btn('more','More','textLink'))+'</div></div></div>';
+}
+// Everything that isn't needed at every meal. It sits behind "More", so Today fits on one screen.
+function showMore(){
+ const n=shownDay(),l=food(day),fasting=n>=1&&n<=5;
+ openModal('<h2>'+(fasting?'Day '+n:'More')+'</h2><div class="more">'
+  +(fasting?'<div class="moreRow"><span>Food so far</span><small>'+round(actual(n))+' of '+round(planned(n))+' kcal</small></div>'+brothRow(n,l)+l.extra.map((x,i)=>x.label===broth.label?'':'<div class="moreRow"><span>'+esc(x.label)+'</span><small>'+x.kcal+' kcal</small><button class="plain small" data-remove="'+i+'" aria-label="Remove '+attr(x.label)+'">Remove</button></div>').join('')+taskRow('Add an extra ingredient','','data-action="extra"'):'')
   +(n===programDay()&&fasting&&mealsDone(n)===5&&picked===null?taskRow('Change today’s meals','','data-pick="3"'):'')
   +taskRow('Cooking plan','','data-action="batch"')+taskRow('Prep day','','data-action="prep0"')+(n===6?taskRow('Adding food back','','data-action="prep6"'):'')
-  +'</section>')+'</div>';
+  +'</div>');
 }
 function openWeek(){
  const now=programDay(),shown=shownDay();
@@ -333,15 +338,16 @@ document.addEventListener('click',e=>{
  if(t.classList.contains('dismiss')){dialog.close();return}
  const ds=t.dataset;
  if(ds.day){openDay(+ds.day);dialog.close();render();window.scrollTo(0,0);return}
- if(ds.pick!==undefined){picked=+ds.pick;resting=false;render();return}
+ if(ds.pick!==undefined){picked=+ds.pick;resting=false;dialog.close();render();return}
  if(ds.eat!==undefined){const i=+ds.eat,l=food(day),eaten=!l.portions[i];l.portions[i]=eaten?1:0;picked=null;resting=eaten&&shownDay()===programDay()?{slot:i}:false;setLog(day,l);return}
  if(ds.rate){const v=+ds.value,n=shownDay(),now=(journalFeel(n)||{})[ds.rate];if(setJournalFeel(n,{[ds.rate]:now===v?null:v})===false)notify('Could not save your rating on this device.');render();return}
  if(ds.recipe){showRecipe(ds.recipe);return}
  if(ds.portion!==undefined){showPortion(+ds.portion);return}
  if(ds.clearportion!==undefined){const l=food(day);l.portions[+ds.clearportion]=0;dialog.close();setLog(day,l);return}
- if(ds.broth!==undefined){const l=food(day),i=l.extra.findIndex(x=>x.label===broth.label);if(i<0)l.extra.push({label:broth.label,kcal:brothKcal()});else l.extra.splice(i,1);setLog(day,l);return}
- if(ds.remove!==undefined){const l=food(day);l.extra.splice(+ds.remove,1);setLog(day,l);return}
+ if(ds.broth!==undefined){const l=food(day),i=l.extra.findIndex(x=>x.label===broth.label);if(i<0)l.extra.push({label:broth.label,kcal:brothKcal()});else l.extra.splice(i,1);setLog(day,l);showMore();return}
+ if(ds.remove!==undefined){const l=food(day);l.extra.splice(+ds.remove,1);setLog(day,l);showMore();return}
  switch(ds.action){
+ case 'more':showMore();break;
  case 'extra':showExtra();break;
  case 'batch':openBatch();break;
  case 'prep0':case 'prep6':case 'prep7':openPhase(Number(ds.action.slice(-1)));break;
