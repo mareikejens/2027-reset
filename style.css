@@ -209,5 +209,12 @@ nav svg{display:none}
  .evening nav a{color:#dcbfcb}
  .evening nav a[aria-current=page]{color:#f2a660}
 }
+/* Opened from the Home Screen, the page runs to the very bottom of the iPhone, but iOS reports a safe area of 0.
+   So the bar keeps its own space: labels end 34px up, clear of the home indicator. */
+@media(display-mode:standalone) and (max-width:760px){
+ nav{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+ main{padding-bottom:112px}
+ .onToday main{padding-bottom:132px}
+}
 .about{color:var(--muted);font-size:.88em;white-space:nowrap}
 .itemName .about{display:block;margin-top:2px;text-decoration:none}
