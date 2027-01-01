@@ -1,6 +1,16 @@
-# Batch prep
+# Cooking plan
 
 Two cooking sessions for one person, with three small soup pots in each session. Each cooked soup portion covers one lunch or dinner. Breakfasts are cold-soaked and golden milk can be shaken cold.
+
+## Day 0 · five breakfast jars
+
+### Berry walnut oats × 5, dry jars for the whole week
+
+- 110 g Rolled oats
+- 60 g Walnuts
+
+- [ ] Fill five dry jars for [[Berry walnut oats]] on Sunday evening, with 22 g oats and 12 g walnuts each. Add 80 g almond milk to one jar the night before or on the morning you eat it, and the berries when you serve it.
+- [ ] Freeze two portions of raspberries, 60 g each, for days 3 and 5. Move one to the fridge the evening before you eat it.
 
 ## Day 1 · six soup portions
 
@@ -34,11 +44,6 @@ Two cooking sessions for one person, with three small soup pots in each session.
 - 30 g Lemon juice
 - 2 g Dried dill
 
-### Berry walnut oats × 5, dry jars for the whole week
-
-- 110 g Rolled oats
-- 60 g Walnuts
-
 ### Tamari almond and date plate × 2
 
 - 12 g Pumpkin seeds
@@ -64,7 +69,6 @@ Two cooking sessions for one person, with three small soup pots in each session.
 - [ ] Cook [[Tomato and red pepper soup]] in a second pot using the batch quantities above and 320 ml water to start. Divide evenly into 2 portions.
 - [ ] Cook [[Lemony zucchini, pea and tofu soup]] in a third pot using the batch quantities above and 440 ml water to start. Divide evenly into 2 portions.
 - [ ] Divide into shallow covered containers and refrigerate within two hours at 4 °C or colder. Use these day 1 portions by day 3. Reheat only your serving to 74 °C throughout.
-- [ ] Fill five dry jars for [[Berry walnut oats]] with 22 g oats and 12 g walnuts each. Do this on the evening of day 0, so the first jar is ready for breakfast. Add 80 g almond milk to one jar the night before or on the morning you eat it, and the berries when you serve it.
 - [ ] Toast this batch of tamari nuts and pack the snacks. Set aside one spice portion for each golden milk.
 
 ## Day 4 · four soup portions
