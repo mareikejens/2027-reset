@@ -3,7 +3,7 @@
 // Loaded before app.js, and uses its food(), plan and shownDay() once the app runs.
 const moments=(()=>{
  // Marks. Places are in a 390px wide drawing, one per day: [x, y, radius]. They sit around the circle and never under the day number.
- const coffeePlaces=[[354,370,31],[24,92,32],[27,374,32],[374,96,33],[352,664,35]];
+ const coffeePlaces=[[354,370,31],[24,92,32],[27,374,32],[13,240,30],[384,264,28]];
  const soupPlaces=[[[298,387,7],[338,62,7]],[[374,312,7],[72,58,6]],[[74,388,6],[16,188,8]],[[8,300,6],[378,216,8]],[[314,372,6],[318,86,6]]];
  const soupColours={'Glow carrot and ginger soup':'#e5843c','Tomato and red pepper soup':'#c8492f','Lemony zucchini, pea and tofu soup':'#86a548'};
  const lunch=1,dinner=3,coffee=5;
@@ -30,12 +30,12 @@ const moments=(()=>{
    [lunch,dinner].forEach((slot,i)=>{const colour=soupColours[plan[d-1][slot]];if(eaten[slot]>0&&colour)found.push([d+'-'+slot,colour,soupDrop(...soupPlaces[d-1][i],d*104729+slot)])});
   }
   const before=drawn;drawn=new Set(found.map(([id])=>id));
-  return '<svg class="marks" aria-hidden="true" viewBox="0 0 390 720">'+found.map(([id,colour,shape])=>'<g fill="'+colour+'" stroke="'+colour+'"'+(before&&!before.has(id)?' class="new"':'')+'>'+shape+'</g>').join('')+'</svg>';
+  return '<svg class="marks" aria-hidden="true" viewBox="0 0 390 720" preserveAspectRatio="xMidYMin meet">'+found.map(([id,colour,shape])=>'<g fill="'+colour+'" stroke="'+colour+'"'+(before&&!before.has(id)?' class="new"':'')+'>'+shape+'</g>').join('')+'</svg>';
  }
 
  // Breathing. Hold the circle to start, let go to stop. A short tap still opens the week.
  // Painted circles fill the ring from the inside on the in-breath and empty from the outside on the out-breath.
- new Image().src='today/breath.webp'; // fetched early, so the first breath has its paint
+ for(const src of ['today/breath-paint.webp','today/breath-edge.webp'])new Image().src=src; // fetched early, so the first breath has its paint
  const holdMs=350,settleMs=700,inMs=4000,outMs=7000;
  let held=null,timer=0,breathing=false,ignoreClick=false;
  function step(circle,word,scale,ms,next){

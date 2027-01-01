@@ -1,6 +1,6 @@
 /* Marks that coffee and soup leave on Today. They lie behind everything and ignore touches. */
 .today{position:relative;isolation:isolate}
-.today .marks{position:absolute;z-index:-1;left:-24px;top:0;width:calc(100% + 48px);pointer-events:none;overflow:hidden;height:auto}
+.today .marks{position:absolute;z-index:-1;left:-24px;top:0;width:calc(100% + 48px);height:calc(720*var(--s));pointer-events:none;overflow:hidden}
 .marks g{stroke-width:0;opacity:.5}
 .marks .soft{fill:none;stroke-width:3;opacity:.18}
 .marks .drop{fill-opacity:.62;stroke-width:1}
@@ -17,26 +17,20 @@
 .breathing .today>:not(.circle){opacity:0}
 .breathing nav a{opacity:.12}
 .breathing .today .trace{opacity:.35}
-.breathWord{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;font:400 1.9rem/1 var(--serif);letter-spacing:-.02em;color:var(--head);animation:mark .5s both}
-/* Painted circles behind the ring. Each is bigger than the one before and grows out from behind it. --i is the order from the
-   inside, --d the size. The space inside the ring is not in the middle of the ring: the largest circle that fits it is 208 wide, around
-   45.8% 49.8%. So all five share that middle. Four fade out softly, so their colours
-   melt into each other. The fifth has the painted edge and fills the rest, out to the ring's opening. */
-.bloom{--soft-edge:radial-gradient(closest-side,#000 34%,#000000d9 50%,#00000080 68%,#00000026 86%,transparent);position:absolute;left:calc(50% - 160*var(--s));top:0;width:calc(369*var(--s));aspect-ratio:913/836;transform-origin:45.8% 49.8%;transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out,opacity .3s}
-.bloom i{position:absolute;left:45.8%;top:49.8%;z-index:calc(5 - var(--i));width:calc(var(--d)*var(--s));height:calc(var(--d)*var(--s));margin:calc(var(--d)*var(--s)/-2);background:var(--c);-webkit-mask:var(--soft-edge);mask:var(--soft-edge);opacity:0;transform:rotate(calc(var(--i)*67deg - 40deg)) scale(var(--from,.25));transition:transform 3s ease-in-out calc((4 - var(--i))*.95s),opacity .8s ease-in calc((4 - var(--i))*.95s + 2.2s)}
-.bloom.full i{opacity:1;transform:rotate(calc(var(--i)*67deg));transition:transform 2s ease-out calc(var(--i)*.48s),opacity .5s ease-out calc(var(--i)*.48s)}
-/* The painted edge fades in and out near full size, so it never shows as a line inside the soft circles. */
-.bloom i:nth-child(5){transition:transform 2.6s ease-in-out,opacity 1.7s ease-in-out}
-.bloom.full i:nth-child(5){transition:transform 1.9s ease-out 2s,opacity 1.5s ease-in-out 2.3s}
-.bloom i:nth-child(1){--i:0;--d:66;--c:#f2a660}
-.bloom i:nth-child(2){--i:1;--d:138;--c:#e3906a}
-.bloom i:nth-child(3){--i:2;--d:208;--c:#cb6f6c}
-.bloom i:nth-child(4){--i:3;--d:278;--c:#a94f67}
-.bloom i:nth-child(5){--i:4;--d:296;--from:.8;-webkit-mask:url(today/breath.webp) center/100% 100% no-repeat;mask:url(today/breath.webp) center/100% 100% no-repeat;--c:#883a5b}
-.evening .bloom i:nth-child(2){--c:#e58d62}
-.evening .bloom i:nth-child(3){--c:#cf7067}
-.evening .bloom i:nth-child(4){--c:#ab5068}
-.evening .bloom i:nth-child(5){--c:#843a5c}
+.breathWord{position:absolute;left:0;right:0;top:calc(100% + 34px);text-align:center;font:400 1.9rem/1 var(--serif);letter-spacing:-.02em;color:var(--head);animation:mark .5s both}
+/* Five painted circles behind the ring, all cut from one painting (breath-paint) at its real place and size, so together they
+   are that painting again and its colours run into each other in brushstrokes. Each is bigger than the one before and is brushed
+   out from behind it. --i is the order from the inside, --d the size. Four end in loose bristle streaks (breath-edge). The fifth
+   is the whole painting and reaches the ring's opening. The space inside the ring is not in the middle of the ring: the
+   largest circle that fits it is 208 wide, around 45.8% 49.8%. So all five share that middle. */
+.bloom{position:absolute;left:calc(50% - 160*var(--s));top:0;width:calc(369*var(--s));aspect-ratio:913/836;transform-origin:45.8% 49.8%;transform:scale(var(--breath,1));transition:transform var(--pace,800ms) ease-in-out,opacity .3s}
+.bloom i{position:absolute;left:45.8%;top:49.8%;z-index:calc(5 - var(--i));width:calc(var(--d)*var(--s));height:calc(var(--d)*var(--s));margin:calc(var(--d)*var(--s)/-2);background:url(today/breath-paint.webp) center/calc(296*var(--s)) no-repeat;-webkit-mask:url(today/breath-edge.webp) center/100% 100% no-repeat;mask:url(today/breath-edge.webp) center/100% 100% no-repeat;opacity:0;transform:rotate(-50deg) scale(.25);transition:transform 3s ease-in-out calc((4 - var(--i))*.95s),opacity .8s ease-in calc((4 - var(--i))*.95s + 2.2s)}
+.bloom.full i{opacity:1;transform:none;transition:transform 2s ease-out calc(var(--i)*.48s),opacity .5s ease-out calc(var(--i)*.48s)}
+.bloom i:nth-child(1){--i:0;--d:84}
+.bloom i:nth-child(2){--i:1;--d:146}
+.bloom i:nth-child(3){--i:2;--d:206}
+.bloom i:nth-child(4){--i:3;--d:262}
+.bloom i:nth-child(5){--i:4;--d:296;-webkit-mask:none;mask:none}
 /* A paper-coloured copy of the ring, so the paint ends at its edge instead of showing through the part not yet filled. */
 .bloom b{position:absolute;inset:0;z-index:6;background:var(--ground);-webkit-mask:url(today/ring.webp) center/100% 100% no-repeat;mask:url(today/ring.webp) center/100% 100% no-repeat}
 .bloom.leaving{opacity:0}
