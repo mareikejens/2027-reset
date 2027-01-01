@@ -142,3 +142,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
  .prepLink{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+
+/* Brand artwork and polish, derived from the logo mark */
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-34px;bottom:-58px;width:330px;aspect-ratio:369/338;background:url(reset-mark-light.webp) center/contain no-repeat;opacity:.13;pointer-events:none}
+.heroText{position:relative;z-index:1}
+.timerCta{background:#f4bd78;border-color:#f4bd78;color:#4d1734;font-weight:700;padding:9px 16px;min-height:40px;box-shadow:0 4px 14px #0000002e}
+.timerCta:hover{background:#f8cd95;border-color:#f8cd95}
+.sectionTitle{position:relative;padding-right:110px}
+.sectionTitle::after{content:"";position:absolute;right:0;top:50%;width:88px;aspect-ratio:360/330;transform:translateY(-50%);background:url(reset-mark.webp) center/contain no-repeat;opacity:.55;pointer-events:none}
+.sectionTitle .kicker::after{content:none}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px;overflow:visible}
+.days button{min-width:0;padding:11px 4px}
+.mealCheck input,.checkrow input[data-shop]{appearance:none;-webkit-appearance:none;margin:0;width:26px;height:26px;flex:none;border:1.5px solid #cbb3bd;border-radius:50%;background:#fff;display:grid;place-content:center;transition:background .16s,border-color .16s}
+.mealCheck input::after,.checkrow input[data-shop]::after{content:"";width:11px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg);opacity:0}
+.mealCheck input:hover,.checkrow input[data-shop]:hover{border-color:var(--plum)}
+.mealCheck input:checked,.checkrow input[data-shop]:checked{background:var(--plum);border-color:var(--plum)}
+.mealCheck input:checked::after,.checkrow input[data-shop]:checked::after{opacity:1}
+.narrow .card>.actions{margin-bottom:16px}
+@media(max-width:760px){
+ .hero::after{width:230px;right:-46px;bottom:-44px}
+ .sectionTitle{padding-right:74px;margin-bottom:20px}
+ .sectionTitle::after{width:60px}
+ .days{max-width:none;gap:4px}
+}

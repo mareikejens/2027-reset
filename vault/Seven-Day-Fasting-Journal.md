@@ -9,9 +9,9 @@ start_date:
 
 Set `start_date` to the first menu day. A few lines per check-in are enough. Leave any prompt blank, and add notes whenever you want.
 
-[[#Prep day]] · [[#Day 1]] · [[#Day 2]] · [[#Day 3]] · [[#Day 4]] · [[#Day 5]] · [[#Day after]]
+[[#Day 0]] · [[#Day 1]] · [[#Day 2]] · [[#Day 3]] · [[#Day 4]] · [[#Day 5]] · [[#Day after]]
 
-## Prep day
+## Day 0
 
 Date:  
 What would I like to learn about myself this week?
@@ -68,6 +68,6 @@ Evening — what am I looking forward to tomorrow?
 Date:  
 How do meals, energy and mood feel today?
 
-Looking back at prep day, what did I learn? What is still unclear?
+Looking back at Day 0, what did I learn? What is still unclear?
 
 One thing I want to carry into my ordinary routine:
