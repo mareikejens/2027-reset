@@ -97,8 +97,11 @@ function core(top,big,word){part('core').innerHTML='<span>'+top+'</span><strong 
 function tell(small,text){const el=part('words');el.innerHTML=(small?'<small>'+small+'</small>':'')+'<p>'+text+'</p>';el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
 function short(text){const s=text.replace(/\s+/g,' ');return s.length<=120?s:s.slice(0,120).replace(/\s+\S*$/,'')+'…'}
 function guide(){part('guide').style.setProperty('--r',radii[strokes.length]??0)}
+// Read straight from the journal's storage, so journal.js can change its screens freely. The evening comes first.
+function written(d){try{const day=JSON.parse(localStorage.getItem('2027-reset-journal-v1')).days[d];return ['evening','lunch','morning'].map(m=>typeof day[m]==='string'?day[m].trim():'').find(Boolean)||''}catch{return ''}}
+const words={energy:['empty','low','steady','good','strong'],clear:['foggy','hazy','okay','clear','sharp']};
 function begin(at){
- const d=strokes.length,feel=journalFeel(d+1)||{},wrote=journal.words(d+1);
+ const d=strokes.length,feel=journalFeel(d+1)||{},wrote=written(d+1);
  now={at,way:0,energy:feel.energy??3,clear:feel.clear??3,turned:0};
  core('Day',d+1);
  if(wrote)tell('On Day '+(d+1)+' you wrote','“'+esc(short(wrote))+'”');else tell('',lines[d]);
@@ -129,7 +132,7 @@ function play(){
  auto=requestAnimationFrame(frame);
 }
 function change(){
- const was=journalFeel(0)||{},is=id=>(journalFeel(6)||{})[id]??(journalFeel(5)||{})[id],words=journal.eveningWords;
+ const was=journalFeel(0)||{},is=id=>(journalFeel(6)||{})[id]??(journalFeel(5)||{})[id];
  // Only said when it went up. A number that fell is not news for this screen.
  return [['clear','Your mind went from '],['energy','Your energy went from ']].filter(([id])=>was[id]&&is(id)>was[id]).map(([id,start])=>start+words[id][was[id]-1]+' to '+words[id][is(id)-1]+'.').join(' ');
 }
