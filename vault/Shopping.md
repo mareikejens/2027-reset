@@ -4,7 +4,6 @@ Five days · one person · edible weights
 
 - [ ] Almonds — ≈ 48 whole almonds
 - [ ] Blueberries — 100 g
-- [ ] Brewed black coffee — 750 g
 - [ ] Carrots — 520 g
 - [ ] Chopped tomatoes — 450 g
 - [ ] Dried dill — 3 g

@@ -203,3 +203,5 @@ nav svg{display:none}
  .evening nav a{color:#dcbfcb}
  .evening nav a[aria-current=page]{color:#f2a660}
 }
+.about{color:var(--muted);font-size:.88em;white-space:nowrap}
+.itemName .about{display:block;margin-top:2px;text-decoration:none}
