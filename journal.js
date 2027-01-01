@@ -134,7 +134,7 @@ let day=0,moment='lunch',done=false,painted=0;
 const momentNow=()=>{const h=new Date().getHours();return h<11?'morning':h<17?'lunch':'evening'};
 function choose(d,m){day=d;moment=m;done=false;painted=paintedNow()}
 // Before prep day the journal waits on Day 0. Afterwards it stays on the last day.
-const openNow=name=>choose(Math.max(0,Math.min(6,programDay())),moments.includes(name)?name:momentNow());
+const openNow=(name,d)=>choose(Math.max(0,Math.min(6,Number(d??programDay())||0)),moments.includes(name)?name:momentNow());
 const inMeals=n=>n*25/totalMoments; // circle() counts in 25 meals, the journal in check-ins
 const paintedNow=()=>inMeals(totalFilled());
 const ring=total=>{const own=filledCount(day);return circle(Math.min(inMeals(totalFilled()-own),total),total,{top:'Day',big:day===6?'after':day,sub:own+' of '+moments.length+(done?' check-ins':''),word:day===6,action:'journalWeek'},moment==='evening')};
