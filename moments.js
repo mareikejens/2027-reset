@@ -34,8 +34,8 @@ const moments=(()=>{
  }
 
  // Breathing. Hold the circle to start, let go to stop. A short tap still opens the week.
- // Four painted circles fill the ring from the inside on the in-breath and empty from the outside on the out-breath.
- for(const i of [1,2,3,4])new Image().src='today/breath-'+i+'.webp';
+ // Painted circles fill the ring from the inside on the in-breath and empty from the outside on the out-breath.
+ new Image().src='today/breath.webp'; // fetched early, so the first breath has its paint
  const holdMs=350,settleMs=700,inMs=4000,outMs=6000;
  let held=null,timer=0,breathing=false,ignoreClick=false;
  function step(circle,word,scale,ms,next){
@@ -46,7 +46,8 @@ const moments=(()=>{
  }
  function start(circle){
   breathing=true;ignoreClick=true;
-  circle.insertAdjacentHTML('beforeend','<span class="bloom" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="breathWord" aria-hidden="true"></span>');
+  circle.insertAdjacentHTML('afterbegin','<span class="bloom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></span>');
+  circle.insertAdjacentHTML('beforeend','<span class="breathWord" aria-hidden="true"></span>');
   document.body.classList.add('breathing');
   const breatheIn=()=>step(circle,'Breathe in',1.06,inMs,breatheOut),breatheOut=()=>step(circle,'Breathe out',.88,outMs,breatheIn);
   step(circle,'',.88,settleMs,breatheIn);
