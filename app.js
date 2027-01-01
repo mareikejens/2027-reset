@@ -1,4 +1,6 @@
 'use strict';
+// The ?v= that index.html gave this file. Backup shows it, and the update check at the end compares it.
+const version=new URL(document.currentScript.src).searchParams.get('v')||'local';
 const root=document.querySelector('#main'), dialog=document.querySelector('#dialog');
 const slots=['Breakfast','Lunch','Snack','Dinner','Golden milk','Black coffee'];
 const order=[5,0,1,2,3,4];
@@ -245,7 +247,7 @@ function shopping(){const totals=allShopping(shoppingDay),checked=checkedSet(),g
 const journalFile='Seven-Day-Fasting-Journal.md';
 function backup(){
  const perDay=[1,2,3,4,5].map(d=>round(planned(d))),low=Math.min(...perDay),high=Math.max(...perDay);
- return titles('Backup','Everything you enter stays on this iPhone. Save a copy now and then so you can’t lose it.')+'<div class="narrow backup"><section class="card"><h2>Your journal</h2><p class="sub">One text file with all seven days. After the fast, it goes into your Obsidian note.</p><p class="hint">'+journal.lastCopy()+'</p><button class="big primary" data-journal="save">Save a copy</button><button class="textLink" data-journal="copy">Copy as text</button><label class="file">Bring back a saved copy<input type="file" id="journalFile"></label></section><section class="card"><h2>Meals and shopping</h2><p class="sub">Your food log, shopping list, recipes and journal in one download.</p><button class="big primary" data-action="export">Download everything</button><label class="file">Bring back a download<input type="file" id="import" webkitdirectory multiple></label><p class="hint">Unzip the download in Files first, then choose the Five Days folder.</p></section><section class="card"><h2>About this menu</h2><p class="sub">Your menu is about '+(low===high?low:low+'–'+high)+' kcal a day. It is a homemade version. The diet in the study had about 1,100 kcal on the first day.</p><p class="hint"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6816332/" target="_blank" rel="noreferrer">Read the study</a></p></section></div>';
+ return titles('Backup','Everything you enter stays on this iPhone. Save a copy now and then so you can’t lose it.')+'<div class="narrow backup"><section class="card"><h2>Your journal</h2><p class="sub">One text file with all seven days. After the fast, it goes into your Obsidian note.</p><p class="hint">'+journal.lastCopy()+'</p><button class="big primary" data-journal="save">Save a copy</button><button class="textLink" data-journal="copy">Copy as text</button><label class="file">Bring back a saved copy<input type="file" id="journalFile"></label></section><section class="card"><h2>Meals and shopping</h2><p class="sub">Your food log, shopping list, recipes and journal in one download.</p><button class="big primary" data-action="export">Download everything</button><label class="file">Bring back a download<input type="file" id="import" webkitdirectory multiple></label><p class="hint">Unzip the download in Files first, then choose the Five Days folder.</p></section><section class="card"><h2>About this menu</h2><p class="sub">Your menu is about '+(low===high?low:low+'–'+high)+' kcal a day. It is a homemade version. The diet in the study had about 1,100 kcal on the first day.</p><p class="hint"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6816332/" target="_blank" rel="noreferrer">Read the study</a></p><p class="hint">App version '+esc(version)+'</p></section></div>';
 }
 // #journal/lunch opens the journal at one check-in, #journal/lunch/2 does so on Day 2. #notebook is the old name of Backup.
 function route(){const [name,part,onDay]=location.hash.slice(1).split('/');return {name:name==='notebook'?'backup':['recipes','shopping','journal','backup'].includes(name)?name:'today',part,onDay}}
@@ -389,6 +391,22 @@ async function init(){try{
  }catch(err){root.innerHTML='<h1>The app could not open</h1><p>'+esc(err.message)+'</p>'}}
 init();
 // Keeps the app available without a connection. See sw.js. The ?v= of this file goes along, so every release refreshes the saved copy.
-if(location.protocol==='https:'||location.hostname==='127.0.0.1')navigator.serviceWorker?.register('sw.js'+new URL(document.currentScript.src).search).catch(()=>{});
+if(location.protocol==='https:'||location.hostname==='127.0.0.1')navigator.serviceWorker?.register('sw.js?v='+version).catch(()=>{});
 // Fetched early so the circle doesn't appear late when the screen turns dark.
 new Image().src='today/ring-light.webp';
+// A Home Screen app that is opened again usually wakes up as it was, so a new release would never arrive.
+// So when it opens or comes back, it asks the server for the current version and reloads once if that differs.
+async function checkForUpdate(){
+ if(version==='local'||document.hidden||dialog.open||document.activeElement?.matches('input,textarea,select'))return;
+ try{
+  const page=await (await fetch('./',{cache:'no-store'})).text(),live=page.match(/app\.js\?v=([\w-]+)/)?.[1];
+  if(!live||live===version||document.hidden||dialog.open||document.activeElement?.matches('input,textarea,select'))return;
+  // Not again within ten minutes, so a slow connection that keeps serving the old page can't cause a loop.
+  const [tried,at]=(sessionStorage.getItem('update')||'').split(' ');if(tried===live&&Date.now()-at<600000)return;
+  sessionStorage.setItem('update',live+' '+Date.now());location.reload();
+ }catch{}
+}
+let awaySince=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)awaySince=Date.now();else if(Date.now()-awaySince>30000)checkForUpdate()});
+if((sessionStorage.getItem('update')||'').split(' ')[0]===version){sessionStorage.removeItem('update');notify('The app is up to date now.')}
+checkForUpdate();
