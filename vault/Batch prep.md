@@ -1,27 +1,38 @@
 # Batch prep
 
-Two cooking sessions for one person, with two small soup pots in each session. Each cooked soup portion covers one lunch or dinner. Breakfasts are cold-soaked and golden milk can be shaken cold.
+Two cooking sessions for one person, with three small soup pots in each session. Each cooked soup portion covers one lunch or dinner. Breakfasts are cold-soaked and golden milk can be shaken cold.
 
 ## Day 1 · six soup portions
 
-### Glow carrot and ginger soup × 3
+### Glow carrot and ginger soup × 2
 
-- 390 g Carrots
-- 195 g Potatoes
-- 60 g Yellow onion
-- 12 g Fresh ginger
-- 12 g Olive oil
-- 240 g Silken tofu
+- 260 g Carrots
+- 130 g Potatoes
+- 40 g Yellow onion
+- 8 g Fresh ginger
+- 8 g Olive oil
+- 160 g Silken tofu
 
-### Tomato and red pepper soup × 3
+### Tomato and red pepper soup × 2
 
-- 450 g Chopped tomatoes
-- 300 g Red pepper
-- 156 g Potatoes
-- 60 g Yellow onion
-- 12 g Olive oil
-- 3 g Smoked paprika
-- 240 g Silken tofu
+- 300 g Chopped tomatoes
+- 200 g Red pepper
+- 104 g Potatoes
+- 40 g Yellow onion
+- 8 g Olive oil
+- 2 g Smoked paprika
+- 160 g Silken tofu
+
+### Lemony zucchini, pea and tofu soup × 2
+
+- 300 g Zucchini
+- 90 g Peas
+- 100 g Potatoes
+- 40 g Yellow onion
+- 8 g Olive oil
+- 160 g Silken tofu
+- 30 g Lemon juice
+- 2 g Dried dill
 
 ### Raspberry walnut oats × 2
 
@@ -58,34 +69,44 @@ Two cooking sessions for one person, with two small soup pots in each session. E
 - 3 g Ground turmeric
 - 1.5 g Ground cinnamon
 
-- [ ] Cook [[Glow carrot and ginger soup]] using the batch quantities above and 750 ml water to start. Divide evenly into 3 portions.
-- [ ] Cook [[Tomato and red pepper soup]] in a second pot using the batch quantities above and 480 ml water to start. Divide evenly into 3 portions.
+- [ ] Cook [[Glow carrot and ginger soup]] using the batch quantities above and 500 ml water to start. Divide evenly into 2 portions.
+- [ ] Cook [[Tomato and red pepper soup]] in a second pot using the batch quantities above and 320 ml water to start. Divide evenly into 2 portions.
+- [ ] Cook [[Lemony zucchini, pea and tofu soup]] in a third pot using the batch quantities above and 440 ml water to start. Divide evenly into 2 portions.
 - [ ] Divide into shallow covered containers and refrigerate within two hours at 4 °C or colder. Use these day 1 portions by day 3. Reheat only your serving to 74 °C throughout.
 - [ ] Measure the dry breakfast jars. Add milk to one jar the night before or on the morning you eat it. Add fruit at serving.
 - [ ] Toast this batch of tamari nuts and pack the snacks. Set aside one spice portion for each golden milk.
 
 ## Day 4 · four soup portions
 
-### Tomato and red pepper soup × 2
+### Glow carrot and ginger soup × 2
 
-- 300 g Chopped tomatoes
-- 200 g Red pepper
-- 104 g Potatoes
+- 260 g Carrots
+- 130 g Potatoes
 - 40 g Yellow onion
-- 8 g Olive oil
-- 2 g Smoked paprika
-- 160 g Silken tofu
-
-### Lemony zucchini, pea and tofu soup × 2
-
-- 300 g Zucchini
-- 90 g Peas
-- 100 g Potatoes
-- 40 g Yellow onion
+- 8 g Fresh ginger
 - 8 g Olive oil
 - 160 g Silken tofu
-- 30 g Lemon juice
-- 2 g Dried dill
+
+### Tomato and red pepper soup × 1
+
+- 150 g Chopped tomatoes
+- 100 g Red pepper
+- 52 g Potatoes
+- 20 g Yellow onion
+- 4 g Olive oil
+- 1 g Smoked paprika
+- 80 g Silken tofu
+
+### Lemony zucchini, pea and tofu soup × 1
+
+- 150 g Zucchini
+- 45 g Peas
+- 50 g Potatoes
+- 20 g Yellow onion
+- 4 g Olive oil
+- 80 g Silken tofu
+- 15 g Lemon juice
+- 1 g Dried dill
 
 ### Raspberry walnut oats × 1
 
@@ -122,8 +143,9 @@ Two cooking sessions for one person, with two small soup pots in each session. E
 - 2 g Ground turmeric
 - 1 g Ground cinnamon
 
-- [ ] Cook [[Tomato and red pepper soup]] using the batch quantities above and 320 ml water to start. Divide evenly into 2 portions.
-- [ ] Cook [[Lemony zucchini, pea and tofu soup]] in a second pot using the batch quantities above and 440 ml water to start. Divide evenly into 2 portions.
+- [ ] Cook [[Glow carrot and ginger soup]] using the batch quantities above and 500 ml water to start. Divide evenly into 2 portions.
+- [ ] Cook [[Tomato and red pepper soup]] in a second pot using the batch quantities above and 160 ml water to start. This is one portion.
+- [ ] Cook [[Lemony zucchini, pea and tofu soup]] in a third pot using the batch quantities above and 220 ml water to start. This is one portion.
 - [ ] Divide into shallow covered containers and refrigerate within two hours at 4 °C or colder. Use these day 4 portions by day 5. Reheat only your serving to 74 °C throughout.
 - [ ] Measure the dry breakfast jars. Add milk to one jar the night before or on the morning you eat it. Add fruit at serving.
 - [ ] Toast this batch of tamari nuts and pack the snacks. Set aside one spice portion for each golden milk.
